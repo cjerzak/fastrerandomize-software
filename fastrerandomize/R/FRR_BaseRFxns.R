@@ -261,11 +261,9 @@ find_fiducial_interval_R <- function(obsW, obsY, allW, tau_obs, alpha = 0.05,
 #'
 #' @export
 randomization_test_R <- function(obsW, obsY, allW, findFI = FALSE, alpha = 0.05) {
-  tau_obs <- diff_in_means_R(obsY, obsW)
-  
-  diffs <- apply(allW, 1, function(w) diff_in_means_R(obsY, w))
-  pval <- mean(abs(diffs) >= abs(tau_obs))
-  
+  data <- .base_inference(obsW, obsY, allW)
+  tau_obs <- .as_double(data$theta)
+  pval <- .inference_p(data)
   FI <- NULL
   if (findFI) {
     FI <- find_fiducial_interval_R(obsW, obsY, allW, tau_obs, alpha = alpha)

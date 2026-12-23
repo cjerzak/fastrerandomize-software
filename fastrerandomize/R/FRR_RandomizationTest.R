@@ -199,6 +199,11 @@ randomization_test <- function(obsW = NULL,
     centered <- obsY - mean(obsY)
     magnitude <- max(abs(centered))
     # Keep even a full row sum in the normal float32 range for large inputs.
+    if (!is.finite(magnitude)) {
+      # Still compute the binary moments. The error budget forces refinement.
+      centered[] <- 0
+      magnitude <- 0
+    }
     scale <- if (magnitude > 2^126 / length(obsY)) magnitude else 1
     G <- matrix(.to_r(fastrr_env$CandidateMoments(
       candidate_randomizations_array,
@@ -206,30 +211,16 @@ randomization_test <- function(obsW = NULL,
       jnp$array(obsW, dtype = jnp$float32)
     )), ncol = 3L)
     G[, 1L] <- G[, 1L] * scale
-    fi <- .fi_components(G, obsY, obsW, n0, n1)
+    pool <- if (is.null(candidate_randomizations)) candidate_randomizations_array else candidate_randomizations
+    G <- .exact_counts(G, pool, obsW)
+    data <- .inference_data(G, pool, obsW, obsY, n1, scale, device = TRUE)
+    fi <- data$fi
     if (any(fi$r != n1)) {
       warning("Some candidate randomizations do not have the observed number of treated units.",
               call. = FALSE)
     }
-    tau_obs <- .dim64(obsY, obsW, n0, n1)
-
-    # Re-evaluate in double precision the candidates whose |statistic| is within
-    # float32 error of |tau_obs|, so that exact ties (e.g. obsW itself) stay ties
-    # Include subnormal inputs flushed to zero and rounding in the two
-    # uncentered double means. Recompute overflowed device totals too.
-    tol <- (4 * length(obsY) * (2^-24 * sum(abs(centered)) + scale * 2^-126) +
-            8 * .Machine$double.eps * max(abs(obsY)) * length(obsY)) * (1 / n1 + 1 / n0)
-    near <- which(!is.finite(fi$a) | abs(abs(fi$a) - abs(tau_obs)) <= tol)
-    if (length(near) > 0L) {
-      near_rows <- if (!is.null(candidate_randomizations)) {
-        candidate_randomizations[near, , drop = FALSE]
-      } else {
-        matrix(.to_r(jnp$take(candidate_randomizations_array, jnp$array(near - 1L), axis = 0L)),
-               ncol = length(obsW))
-      }
-      fi$a[near] <- apply(near_rows, 1L, function(w) .dim64(obsY, w, n0, n1))
-    }
-    p_value <- mean( abs(fi$a) >= abs(tau_obs) )
+    tau_obs <- .as_double(data$theta)
+    p_value <- .inference_p(data)
 
     # Fixed ties contribute to both inclusive tails for every effect.
     if (findFI && mean(fi$slope == 0 & fi$a == tau_obs) > alpha / 2) {

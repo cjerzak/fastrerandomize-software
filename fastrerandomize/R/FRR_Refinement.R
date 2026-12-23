@@ -1,0 +1,143 @@
+# Keep the screened values as doubles, and only fetch the selected rows from
+# a device-resident pool. A length-one index must still be a vector in JAX.
+.candidate_rows <- function(pool, index) {
+  if (is.matrix(pool)) return(pool[index, , drop = FALSE])
+  jnp <- fastrr_env$jnp
+  ids <- jnp$array(array(as.integer(index - 1), length(index)), dtype = jnp$int32)
+  as.matrix(.to_r(jnp$take(pool, ids, axis = 0L)))
+}
+
+# Bound temporary expansion into GMP numbers, including in an all-tie pool.
+.refine_rows <- function(pool, index, n, evaluate) {
+  stopifnot(length(index) > 0L)
+  width <- max(1, floor(2^17 / n))
+  chunks <- lapply(seq.int(1, length(index), by = width), function(start) {
+    ids <- index[start:min(length(index), start + width - 1)]
+    evaluate(.candidate_rows(pool, ids), ids)
+  })
+  do.call(c, chunks)
+}
+
+# GMP truncates toward zero on export. Add the discarded residual once,
+# after exact comparisons, when preparing the public numeric result.
+.as_double <- function(x) {
+  out <- as.numeric(x)
+  ok <- is.finite(out)
+  if (any(ok)) out[ok] <- out[ok] + as.numeric(x[ok] - gmp::as.bigq(out[ok]))
+  out
+}
+
+# If every true value lies in [lo, hi], its kth order statistic is between
+# the kth order statistics of those two vectors. Only overlapping rows
+# can affect the answer. Nonfinite estimates never certify a comparison.
+.rank_window <- function(x, error, k) {
+  stopifnot(k >= 1, k <= length(x))
+  lo <- x - error
+  hi <- x + error
+  bad <- !is.finite(x) | !is.finite(error)
+  lo[bad] <- -Inf
+  hi[bad] <- Inf
+  left <- sort.int(lo, partial = k)[k]
+  right <- sort.int(hi, partial = k)[k]
+  below <- hi < left
+  list(below = below, index = which(!below & lo <= right), k = k - sum(below))
+}
+
+# Three-way selection uses exact bigq comparisons, even when distinct
+# fractions have the same double representation. Keep repeated rows.
+.rational_kth <- function(x, k) {
+  stopifnot(k >= 1, k <= length(x))
+  repeat {
+    pivot <- x[ceiling(length(x) / 2)]
+    smaller <- x < pivot
+    count <- sum(smaller)
+    if (count >= k) {
+      x <- x[smaller]
+    } else {
+      through <- count + sum(x == pivot)
+      if (k <= through) return(pivot)
+      x <- x[x > pivot]
+      k <- k - through
+    }
+  }
+}
+
+# Recover the integer counts on the host only beyond the range in which
+# every partial sum of nonnegative binary32 indicators is exact.
+.exact_counts <- function(G, pool, obsW) {
+  if (length(obsW) > 2^24) {
+    for (i in seq_len(nrow(G))) {
+      w <- .candidate_rows(pool, i)
+      G[i, 2:3] <- c(sum(w[1L, obsW == 1]), sum(w))
+    }
+  }
+  G
+}
+
+# The denominator is supplied explicitly. The accelerated warning path
+# keeps observed group sizes, while base R uses each candidate's counts.
+.contrast_q <- function(treated, total, n, n1) {
+  (n * treated - n1 * total) / (gmp::as.bigq(n1) * (n - n1))
+}
+
+.inference_data <- function(G, pool, obsW, obsY, n1, scale = 1, device = FALSE) {
+  n <- length(obsY)
+  t <- sum(obsW)
+  y <- gmp::as.bigq(as.numeric(obsY))
+  total <- sum(y)
+  theta <- .contrast_q(sum(y[obsW == 1]), total, n, t)
+  fi <- .fi_components(G, obsY, obsW, n - n1, n1)
+  # For n*u < 1/2, gamma_n <= 2*n*u for any reduction tree. Allow
+  # input rounding, flushed subnormals and host centering/reconstruction.
+  # Otherwise the screen cannot rule out any row.
+  u <- if (device) 2^-24 else 2^-53
+  tiny <- if (device) 2^-126 else 2^-1022
+  budget <- 8 * n * (u * sum(abs(obsY - mean(obsY))) + scale * tiny +
+                      .Machine$double.eps * max(abs(obsY)))
+  if (!is.finite(budget) || n * u >= 0.5) budget <- Inf
+  error <- budget * (1 / n1 + 1 / (n - n1))
+  list(pool = pool, n = n, t = t, n1 = n1, y = y, total = total,
+       theta = theta, fi = fi, overlap = G[, 2L], error = error)
+}
+
+.exact_rows <- function(data, index, crossings = FALSE) {
+  .refine_rows(data$pool, index, data$n, function(W, ids) {
+    n1 <- if (length(data$n1) == 1L) data$n1 else data$n1[ids]
+    treated <- gmp::`%*%`(gmp::as.bigq(W), data$y)[]
+    a <- .contrast_q(treated, data$total, data$n, n1)
+    if (!crossings) return(a)
+    m <- data$overlap[ids]
+    slope <- .fi_slope(data$fi$r[ids], m, data$t, data$n - n1, gmp::as.bigq(n1))
+    .crossing(a, slope, data$theta)
+  })
+}
+
+.tail_hits <- function(a, tau_obs) abs(a) >= abs(tau_obs)
+
+.inference_p <- function(data) {
+  a <- data$fi$a
+  theta <- .as_double(data$theta)
+  hits <- .tail_hits(a, theta)
+  gap <- abs(abs(a) - abs(theta))
+  bound <- data$error + 8 * .Machine$double.eps * abs(theta)
+  near <- which(!is.finite(gap) | !is.finite(bound) | gap <= bound)
+  if (length(near)) hits[near] <- .tail_hits(.exact_rows(data, near), data$theta)
+  mean(hits)
+}
+
+.base_inference <- function(obsW, obsY, allW) {
+  allW <- as.matrix(allW)
+  n <- length(obsW)
+  if (n != length(obsY) || ncol(allW) != n || nrow(allW) == 0 ||
+      !all(obsW %in% 0:1) || !all(0:1 %in% obsW) || !all(allW %in% 0:1) ||
+      !is.numeric(obsY) || any(!is.finite(obsY))) {
+    stop("Expected finite outcomes and compatible binary assignments with both groups.",
+         call. = FALSE)
+  }
+  counts <- rowSums(allW)
+  if (any(counts == 0 | counts == n)) {
+    stop("Each base-R candidate must have treated and control units.", call. = FALSE)
+  }
+  G <- cbind(allW %*% (obsY - mean(obsY)), allW %*% obsW, counts)
+  .inference_data(G, allW, obsW, obsY, counts)
+}
