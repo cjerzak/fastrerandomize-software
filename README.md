@@ -9,6 +9,7 @@
 | [**Data**](#data)
 | [**CRAN**](https://cran.r-project.org/web/packages/fastrerandomize/index.html)
 | [**Documentation**](https://github.com/cjerzak/fastrerandomize-software/blob/main/fastrerandomize.pdf)
+| [**Lean verification**](verification/README.md)
 | [**References**](#references)
 
 [<img src="https://img.shields.io/badge/Demo-View%20Demo-blue" alt="Demo Button">](https://cran.r-project.org/web/packages/fastrerandomize/vignettes/MainVignette.html) [<img src="https://img.shields.io/badge/CRAN-View%20on%20CRAN-green" alt="CRAN Button">](https://cran.r-project.org/web/packages/fastrerandomize/index.html) [<img src="https://img.shields.io/badge/Website-Visit%20Website-orange" alt="Website">](https://fastrerandomize.github.io)
@@ -128,6 +129,10 @@ Replication data for the package is available using the `data` command.
 data( QJEData )
 data( YOPData )
 ```
+
+# Lean verification
+
+The [verification guide](verification/README.md) explains how to trace the R-defined JAX kernels and replay the Lean proofs. The [results and assumptions](verification/RESULTS.md) cover assignment validity, balance scores, Monte Carlo selection, randomization inference and distances. The proofs use real arithmetic, with separate checks for selected CPU floating-point outputs.
 
 # Development 
 We welcome new features or bug fixes (you can raise an issue or submit a pull request in the repository). We will keep the package up-to-date with the latest version of the [JAX backend](https://en.wikipedia.org/wiki/Google_JAX). 
