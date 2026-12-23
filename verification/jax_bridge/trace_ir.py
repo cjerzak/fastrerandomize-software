@@ -209,6 +209,7 @@ def programs(b, n, p, t):
     yield "PairwiseMahalanobisFull", (a, x, array(p, p))
     yield "PairwiseMahalanobisDiag", (a, x, array(p))
     yield "SortBalance", (array(b),)
+    yield "CounterKeysJit", (uint(2), ints(b))
     yield "MCRegenerate", (uint(b, 2), ints(n), ints())
     shared = ([x], ints(n), f, f, ints(), uint())
     yield "BatchScore", (uint(b, 2), uint(b), *shared)

@@ -94,3 +94,40 @@ test_that("nearby scores are ordered using the original covariates", {
   expect_equal(fastrerandomize:::.to_r(out$candidate_randomizations),
                rbind(c(1, 0, 0, 1), c(0, 1, 1, 0)))
 })
+
+test_that("rank arithmetic preserves the supplied binary64 probability", {
+  w <- c(1, 0)
+  A <- rbind(w, 1 - w, 1 - w)
+  # The binary64 value of 2/3 lies strictly below the rational 2/3.
+  expect_equal(randomization_test_R(w, 1:2, A, TRUE, 2/3)$FI, c(-Inf, Inf))
+  expect_equal(randomization_test_R(w, 1:2, A, TRUE, 2/3 + 2^-53)$FI, c(-1, -1))
+  if (jax_is_available()) {
+    expect_equal(randomization_test(w, 1:2, 2/3, A, findFI = TRUE)$FI, c(-Inf, Inf))
+    # For the predecessor of 0.4, 1 + 5p is strictly below 3.
+    size <- function(p) {
+      out <- suppressWarnings(generate_randomizations_exact(4, 2, matrix(0:3), p))
+      nrow(fastrerandomize:::.to_r(out$candidate_randomizations))
+    }
+    expect_equal(size(.4 - 2^-54), 2)
+    expect_equal(size(.4), 4)
+  }
+})
+
+test_that("severe cancellation in centering also refines unfiltered scores", {
+  skip_if_no_jax()
+  res <- generate_randomizations_exact(4, 2, matrix(2^52 + 0:3), 1)
+  scores <- as.numeric(fastrerandomize:::.to_r(res$M_candidate_randomizations))
+  expect_equal(scores, c(3.2, .8, 0, 0, .8, 3.2), tolerance = 1e-6)
+})
+
+test_that("device-only binary candidates with nonstandard storage refine exactly", {
+  skip_if_no_jax()
+  invisible(fastrerandomize:::.ensure_backend("fastrerandomize_env", TRUE))
+  jnp <- fastrerandomize:::fastrr_env$jnp
+  for (dtype in list(jnp$bfloat16, jnp$bool_, jnp$uint8)) {
+    A <- jnp$array(diag(2), dtype = dtype)
+    out <- randomization_test(c(1, 0), 1:2, candidate_randomizations_array = A, findFI = TRUE)
+    expect_identical(out$p_value, 1)
+    expect_equal(out$FI, c(-Inf, Inf))
+  }
+})

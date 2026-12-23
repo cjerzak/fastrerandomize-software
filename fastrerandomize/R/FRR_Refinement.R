@@ -4,7 +4,10 @@
   if (is.matrix(pool)) return(pool[index, , drop = FALSE])
   jnp <- fastrr_env$jnp
   ids <- jnp$array(array(as.integer(index - 1), length(index)), dtype = jnp$int32)
-  as.matrix(.to_r(jnp$take(pool, ids, axis = 0L)))
+  # Some device dtypes (notably bfloat16) have no R matrix conversion.
+  # Validation has already established binary entries.
+  rows <- jnp$take(pool, ids, axis = 0L)
+  as.matrix(.to_r(jnp$equal(rows, 1L)$astype(jnp$int32)))
 }
 
 # Bound temporary expansion into GMP numbers, including in an all-tie pool.
@@ -18,13 +21,31 @@
   do.call(c, chunks)
 }
 
-# GMP truncates toward zero on export. Add the discarded residual once,
-# after exact comparisons, when preparing the public numeric result.
+# GMP exports a rational toward zero. Compare the exact residual with
+# half the spacing to the next binary64 number, including at subnormals.
 .as_double <- function(x) {
   out <- as.numeric(x)
   ok <- is.finite(out)
-  if (any(ok)) out[ok] <- out[ok] + as.numeric(x[ok] - gmp::as.bigq(out[ok]))
+  if (any(ok)) {
+    z <- abs(out[ok])
+    exponent <- pmin(1023, pmax(-1022, floor(log2(z))))
+    # log2 can round a predecessor up to the next exponent.
+    exponent <- exponent - (exponent > -1022 & z < 2^exponent)
+    spacing <- 2^(exponent - 52)
+    residual <- 2 * (abs(x[ok]) - gmp::as.bigq(z))
+    unit <- gmp::as.bigq(spacing)
+    up <- residual > unit | (residual == unit & (z / spacing) %% 2 == 1)
+    z[up] <- z[up] + spacing[up]
+    out[ok] <- ifelse(x[ok] < 0, -z, z)
+  }
   out
+}
+
+# Evaluate 1 + floor(length * probability / divisor) on the exact
+# binary64 input. Multiplying in double can round up to the next rank.
+.probability_rank <- function(size, probability, divisor = 1) {
+  q <- gmp::as.bigq(probability) * size / divisor
+  1 + as.numeric(gmp::numerator(q) %/% gmp::denominator(q))
 }
 
 # If every true value lies in [lo, hi], its kth order statistic is between
@@ -159,12 +180,10 @@
     if (tau_obs != .as_double(observed)) data$theta <- gmp::as.bigq(tau_obs)
   }
 
-  # Acceptance requires both inclusive counts / M > alpha / 2. Compare
-  # the fraction itself at the fencepost, just as in the direct test.
+  # Require both inclusive counts to be strictly greater than M*alpha/2.
   slope <- data$fi$slope
   M <- length(slope)
-  k <- floor(M * (alpha / 2))
-  if (k / M <= alpha / 2) k <- k + 1
+  k <- .probability_rank(M, alpha, 2)
   moving <- which(slope > 0)
   fixed <- M - length(moving)
   # For binary rows slope = 0 iff w equals obsW. A caller-supplied

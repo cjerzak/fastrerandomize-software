@@ -60,6 +60,7 @@ def mutate(kernels):
     change("BatchScore", "select_n", swap)
     change("FusedScore", "scan", lambda x: x.params.update(reverse=True))
     change("CounterScore", "threefry2x32", swap)
+    change("CounterKeysJit", "threefry2x32", swap)
     change("MCRegenerate", "sort", lambda x: x.params.update(dimension=0))
     change("IsBinary", "or", lambda x: setattr(x, "op", "and"))
     change("InvalidRows", "ne", lambda x: setattr(x, "op", "eq"))

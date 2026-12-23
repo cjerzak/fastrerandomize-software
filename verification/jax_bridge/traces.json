@@ -233,6 +233,132 @@
       "graph": "5a20a546aa1a0f3d975798821454a8657c632e1df1740a2d0f3fb684ef6fe698"
     },
     {
+      "kernel": "CounterKeysJit",
+      "dimensions": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              1
+            ],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              1,
+              2
+            ],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "graph": "5edb9c91ac722d5e7883f8a48a17f7c8c5c5baf5b4352a72af1e77ea132eb92f"
+    },
+    {
+      "kernel": "CounterKeysJit",
+      "dimensions": [
+        5,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              5
+            ],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              5,
+              2
+            ],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "graph": "af118c702fb1236ee37e8e0ddd7ecb57f43525b6eb9ba1443300aae2c1e46507"
+    },
+    {
+      "kernel": "CounterKeysJit",
+      "dimensions": [
+        8,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              8
+            ],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              8,
+              2
+            ],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "graph": "948ba58a8cc51cb3910c7e322044c4aa9d17974eaeca22e614f2d1b8ae5b70f6"
+    },
+    {
       "kernel": "CounterScore",
       "dimensions": [
         5,
@@ -1569,18 +1695,21 @@
     ".inference_p": "4e1bfd99da45db4a863453e2bf362177a01df9f49cdf0a200ad58d2044d75d41",
     ".exact_rows": "4c101510f2260501c31fbd1393d7c02f3957753e0f65074d1c98716eb283b429",
     ".exact_counts": "37f80294763f2bcd8d2680eae66930fbb4c587c1ff8a6106f6b594b27bdcb5be",
-    ".candidate_rows": "b5b53ca3e95fb665b434fb25cd9c8f575aa44a646460ab0c0d5f2a85dad3856b",
+    ".candidate_rows": "87e53b3d98a3bdb0f89338e9abcd4115e630b46e5671ff115b59de4ca777e4de",
     ".refine_rows": "82e6edfb4886543220f11cb36a9c8f41cdb186dcb5c32b254e35328fec06935a",
     ".rank_window": "89782048a9de60a080ccbd9ee4e8f6b886f0536dfaf926e217f661fb83e26323",
     ".rational_kth": "501055cfaef89f450934277ae6732c0ccfc34c4c21ad5c005d9d72e52f7137ce",
+    ".probability_rank": "1409080aa518658e5327af38476bbb9f80f2ad815c8a69484a138c00883b8de2",
     ".contrast_q": "880b2dabc9205d96a0f7b751264a4d896b95d78694252591e4939c781b50dcca",
     ".tail_hits": "edab789d9e6214be050776a678bde3ef6c48dd4fa69c48110c58255bf078d56b",
-    ".as_double": "ab1664cc97e37478a85066ffe5d15c3e7f50ed064df42abf5047595c70fba967",
+    ".as_double": "9a42637278298986bad3e473562011449b492da7e4a49e2d2b00cbdca32a97e3",
     ".crossing": "adca1f0264204d57456cdfe610d10afc54795e1098cb8d026580f4045526574e",
-    ".fiducial": "3b20f68a8ef7407e3ad9961735cd1cb0758f562aa02eb2d49dc580f1c4f9ecb8",
-    ".exact_selection": "4e4dbd938096669f62f8d973cdc6d95eb39e2cd793f6a04b5db0965445911994",
-    ".balance_radius": "5a51eda10817c9e4aa1c5c6fcdae509e2adda6945d69571c477d2abbc3bda8f4",
+    ".fiducial": "41aabf49bbfc1439846eca4ecf106a122ab41e98453ea50dabf9f6f99324dc47",
+    ".exact_selection": "579424a725d4a143f30c3cc7fb10f1448df7873cf2a5b9d7a38c94d39c365c52",
+    ".balance_radius": "61fea17b04e85c0d18058d72dc5af9e4066746d3da3c841bf1405d1bae0f4371",
     ".balance_q": "893651bfc28a00ddfbeb2178c067499888709cd15f0285f3324925ac6df4f67c",
+    "diff_in_means_R": "0c01d716055c94c59233cc1608fbc05cc8ff5ded72dccd565392cc95cb081e7e",
+    "compute_diff_at_tau_for_oneW_R": "1d2f80e33404736020e2e1049b67f915ed342910e630baeb66349b3f95b1427c",
     ".base_inference": "9f73f246cf43eccb74fc8efad8c5b2bcae3b5150fcbfcbad5e18edd1d4dd1322",
     "randomization_test_R": "a151a927c74df1aca546d9694621ed50728a2a60d9883d89ae34509f5047247d",
     "find_fiducial_interval_R": "fd168b2f80b9da1b9a1d28924d1c6b8b9b0de94c06ddf5ac9cc7622c1451a169",
@@ -1654,6 +1783,9 @@
       ],
       "SortBalance": [
         "a7a6b492aee9072ef6fa52d77c9491b51f99f04a830996058cf3d9a74dd75050"
+      ],
+      "CounterKeysJit": [
+        "c11cb3509870c1ef0a1dfad1c9f8d6ae1766cb2062ebe3682afcbeda173b3848"
       ],
       "MCRegenerate": [
         "bcb43591c33738a16bdde7430a4d9e8f653792f1d4c69a0fa829198c5a8d04c7"
@@ -1729,6 +1861,9 @@
       "SortBalance": [
         "f71ade6cd59f5c7473bd2cf7cc54a87861e4076a71046ef13cf5b4a33f647e14"
       ],
+      "CounterKeysJit": [
+        "76b7d68c172137d803d419ef8da58e6909577510880033b693f58a7b2f37d068"
+      ],
       "MCRegenerate": [
         "a2bdc24c6f312c6d53fd3bd2088935cd83727f1fcaee1ca4e344f3d4d3550bce"
       ],
@@ -1802,6 +1937,9 @@
       ],
       "SortBalance": [
         "d0d5609aabb0825336b45b21f432676cfd8b1a76d1c1d149d1180c57f15e7b73"
+      ],
+      "CounterKeysJit": [
+        "5edb9c91ac722d5e7883f8a48a17f7c8c5c5baf5b4352a72af1e77ea132eb92f"
       ],
       "MCRegenerate": [
         "e863f2f7e6eb10e2104b62ce80b20c11326cb3c9bb8e75d08cd4511288070545"
@@ -1877,6 +2015,9 @@
       "SortBalance": [
         "cc2813c05fd873784a8ffbf1114fff428a2aee2d8e401c1824bdf1c2138f8753"
       ],
+      "CounterKeysJit": [
+        "5f8ba74bf33e304fe1ae51fa1141beb29e004310ff549ee95f0c4820a8ac7f08"
+      ],
       "MCRegenerate": [
         "039b337434f1a88a51f1b50b1c8a1abbf2c04c1844accbb75a32b848ec2e0e4a"
       ],
@@ -1950,6 +2091,9 @@
       ],
       "SortBalance": [
         "f71ade6cd59f5c7473bd2cf7cc54a87861e4076a71046ef13cf5b4a33f647e14"
+      ],
+      "CounterKeysJit": [
+        "76b7d68c172137d803d419ef8da58e6909577510880033b693f58a7b2f37d068"
       ],
       "MCRegenerate": [
         "eda1ef3a4a03084a7a013870d17bdb61666265914a0ceac2b24987db076823ed"
@@ -2025,6 +2169,9 @@
       "SortBalance": [
         "4a75736c0b1495a8eb6d261665cc0a580c94522dee3821d22df48bb1aa4d4957"
       ],
+      "CounterKeysJit": [
+        "af118c702fb1236ee37e8e0ddd7ecb57f43525b6eb9ba1443300aae2c1e46507"
+      ],
       "MCRegenerate": [
         "11277100fe9d5fa0c8e48cf4a1c79d915a1589694df6365c79fee9a6ecfadfb9"
       ],
@@ -2099,6 +2246,9 @@
       "SortBalance": [
         "d0d5609aabb0825336b45b21f432676cfd8b1a76d1c1d149d1180c57f15e7b73"
       ],
+      "CounterKeysJit": [
+        "5edb9c91ac722d5e7883f8a48a17f7c8c5c5baf5b4352a72af1e77ea132eb92f"
+      ],
       "MCRegenerate": [
         "d9bc70c7c2cf586a0daa2cddb3712e179cdebf8ddd2b4e739649ddd9cd63c7f9"
       ],
@@ -2172,6 +2322,9 @@
       ],
       "SortBalance": [
         "eebbbecfd03b09cadd67ce57e9e6121150c57f47de6d2ff531a615318d380fb3"
+      ],
+      "CounterKeysJit": [
+        "dc9e280600b1d989011efe4827f5ea1ab0856b124b4e107ca44d399998ecb722"
       ],
       "MCRegenerate": [
         "2b27657edb15282c252ac2af79af62d854df2a9a5e2d3de08f0c196bcfeecdac"

@@ -201,6 +201,11 @@ def check_counter(inputs, outputs, refs):
     half = bits.args[0].match("unstack", slot=1)
     seed = half.args[0].match("random_split").args[0]
     k = seed.match("random_wrap").args[0]
+    check_key_words(k, key, idx)
+    return mc_body(k, idx, *shared, outputs, refs)
+
+
+def check_key_words(k, key, idx):
     lo, hi = k.match("stack", axis=1).args
     lo.match("threefry2x32")
     hi.match("threefry2x32", *lo.args, slot=1)
@@ -211,7 +216,6 @@ def check_counter(inputs, outputs, refs):
         j.literal(i)
     lo.args[2].match("broadcast_in_dim", broadcast_dimensions=()).args[0].literal(0)
     require(lo.args[3] is idx, "per-draw index")
-    return mc_body(k, idx, *shared, outputs, refs)
 
 
 def translate(name, inputs, outputs, refs):
@@ -248,6 +252,13 @@ def translate(name, inputs, outputs, refs):
             "Fin d × WithTop ℝ",
             "(stableOrder s i, s (stableOrder s i))",
         )
+    if name == "CounterKeysJit":
+        key, indices = inputs
+        cast = out.match("stack", axis=1).args[0].match("threefry2x32").args[3]
+        cast.match("convert_element_type", indices)
+        require(indices.dtype == "int32" and cast.dtype == "uint32", "retained draw index")
+        check_key_words(out, key, cast)
+        return None
     if name == "MCRegenerate":
         (w,) = out.match("convert_element_type").args
         require(out.dtype == "int8", "regenerated dtype")

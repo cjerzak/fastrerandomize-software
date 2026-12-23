@@ -368,3 +368,18 @@ test_that("nearby binary64 values and exact fractions remain distinct", {
   expect_true(fastrerandomize:::.rational_kth(x, 2) == x[3])
   expect_error(randomization_test_R(W[1, ], y, rbind(W, rep(0, 4))), "treated and control")
 })
+
+test_that("rational output conversion rounds subnormals and halfway values", {
+  u <- 2^-1074
+  w <- c(1, 0, 0, 0)
+  expect_identical(diff_in_means_R(c(0, 0, -u, -u), w), u)
+  q <- gmp::as.bigq
+  halfway <- q(1) + q(c(1, 3)) * q(2^-53)
+  expect_identical(fastrerandomize:::.as_double(halfway), c(1, 1 + 2^-51))
+  expect_identical(fastrerandomize:::.as_double(q(c(-1, 3)) * q(u) / 2), c(0, 2*u))
+})
+
+test_that("a fixed assignment survives effects much larger than the outcomes", {
+  w <- c(1, 0)
+  expect_equal(compute_diff_at_tau_for_oneW_R(w, c(1, 0), w, 2^54), 1)
+})

@@ -17,7 +17,7 @@ withCallingHandlers(initialize_jax(conda_env = python), warning = function(w) {
 stopifnot(identical(normalizePath(py_config()$python), normalizePath(python)))
 kernels <- mget(c(
   "WhitenedT2Jit", "CandidateMoments", "W_VectorizedFastDiffInMeans", "IsBinary",
-  "InvalidRows", "InsertOnesVectorized", "MCRegenerate", "SortBalance",
+  "InvalidRows", "InsertOnesVectorized", "MCRegenerate", "SortBalance", "CounterKeysJit",
   "PairwiseSqEuclidGemm", "PairwiseSqEuclidean", "PairwiseEuclidean",
   "PairwiseManhattan", "PairwiseChebyshev", "PairwiseCosine",
   "PairwiseMinkowski", "PairwiseWeightedMinkowski",
@@ -35,8 +35,10 @@ host <- mget(c(".prepare_X", ".balance_design", ".psd_inv_sqrt", ".psd_factor",
                "initialize_jax", ".mc_scorers", ".fi_components", ".fi_slope",
                ".inference_data", ".inference_p", ".exact_rows", ".exact_counts",
                ".candidate_rows", ".refine_rows", ".rank_window", ".rational_kth",
+               ".probability_rank",
                ".contrast_q", ".tail_hits", ".as_double", ".crossing", ".fiducial",
                ".exact_selection", ".balance_radius", ".balance_q",
+               "diff_in_means_R", "compute_diff_at_tau_for_oneW_R",
                ".base_inference", "randomization_test_R", "find_fiducial_interval_R",
                "generate_randomizations_exact", "generate_randomizations_mc",
                "randomization_test", "fast_distance"))

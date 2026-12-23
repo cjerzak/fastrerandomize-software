@@ -154,12 +154,12 @@ diff_in_means_R <- function(Y, W) {
 #'
 #' @export
 compute_diff_at_tau_for_oneW_R <- function(Wprime, obsY, obsW, tau) {
-  # Y0_under_null = obsY - obsW*tau
-  Y0 <- obsY - obsW * tau
-  # Then Y' under Wprime means we add tau for those assigned in Wprime
-  Yprime <- Y0
-  Yprime[Wprime == 1] <- Y0[Wprime == 1] + tau
-  diff_in_means_R(Yprime, Wprime)
+  # Combine the two switches before multiplying, so the observed
+  # assignment stays fixed even when the effect dwarfs the outcomes.
+  n1 <- sum(Wprime == 1)
+  if (!n1 || n1 == length(Wprime)) return(NaN)
+  y <- gmp::as.bigq(as.numeric(obsY)) + gmp::as.bigq(tau) * (Wprime - obsW)
+  .as_double(.contrast_q(sum(y[Wprime == 1]), sum(y), length(y), n1))
 }
 
 

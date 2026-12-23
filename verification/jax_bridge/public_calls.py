@@ -39,6 +39,8 @@ def dimensions(name, args):
     elif name == "WhitenedT2Jit":
         n, p = args[0].shape
         b = args[1].shape[0]
+    elif name == "CounterKeysJit":
+        b, = args[1].shape
     elif name == "MCRegenerate":
         b, n = args[0].shape[0], args[1].shape[0]
     elif name in ("FusedScore", "CounterScore", "BatchScore"):
@@ -62,7 +64,7 @@ def check_signature(name, args):
 def check_public(kernels, definitions, refs):
     required = {"InsertOnesVectorized", "InvalidRows", "WhitenedT2Jit", "CandidateMoments",
                 "IsBinary", "CounterScore", "BatchScore", "FusedScore", "MCRegenerate",
-                "SortBalance", "PairwiseSqEuclidGemm", "PairwiseWeightedMinkowski",
+                "SortBalance", "CounterKeysJit", "PairwiseSqEuclidGemm", "PairwiseWeightedMinkowski",
                 "PairwiseManhattan", "PairwiseChebyshev", "PairwiseCosine",
                 "PairwiseMinkowski", "PairwiseMahalanobisFull"}
     missing = required - {name for name, _ in calls}
@@ -81,18 +83,20 @@ def check_public(kernels, definitions, refs):
 
 
 def mutate_public():
-    # Recreate both original signature gaps at the actual call boundary.
+    # Recreate the original signature gaps and a changed retained-index cast.
     for name, index, replacement in [
         ("PairwiseWeightedMinkowski", 2, jax.numpy.float32(2)),
         ("InvalidRows", 1, 2),
+        ("CounterKeysJit", 1, None),
     ]:
         args = next(args for (key, _), (args, _) in calls.items() if key == name)
         altered = list(args)
-        altered[index] = replacement
+        altered[index] = (args[index].astype(jax.numpy.uint32)
+                          if replacement is None else replacement)
         try:
             check_signature(name, tuple(altered))
         except ValueError as exc:
             require("unsupported public signature" in str(exc), str(exc))
         else:
             raise ValueError(f"{name}: accepted invalid scalar type or rank")
-    print("Rejected both planted public signature changes.")
+    print("Rejected three planted public signature changes.")

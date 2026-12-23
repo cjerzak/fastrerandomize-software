@@ -21,6 +21,9 @@
   } else {
     host <- as.vector(host %*% abs(design$L))
   }
+  # Refine even at probability one if centering itself can lose
+  # more than a binary32 unit at the standardized scale.
+  if (any(!is.finite(host) | host > u)) return(Inf)
   # Any order of summation, with HIGHEST precision for matrix products.
   # Include casts, division and possible flushing of tiny binary32 inputs.
   sums <- colSums(abs(Z))
@@ -70,7 +73,7 @@
   if (paired) scores <- scores[seq_len(M / 2)]
   # With inclusive acceptance, a type-7 interpolation between two
   # successive distinct scores retains exactly those <= the lower one.
-  rank <- floor(1 + (M - 1) * prob)
+  rank <- .probability_rank(M - 1, prob)
   if (paired) rank <- ceiling(rank / 2)
   radius <- .balance_radius(scores, X, design, t)
   keep <- rep(TRUE, length(scores))
