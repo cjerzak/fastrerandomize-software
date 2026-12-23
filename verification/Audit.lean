@@ -11,7 +11,9 @@ import all FastRR.Distance
 import all FastRR.Float32
 import all FastRR.Generated
 import all FastRR.Inference
+import all FastRR.Inversion
 import all FastRR.Observations
+import all FastRR.Ranks
 import all FastRR.Pipeline
 import all FastRR.Selection
 
@@ -45,6 +47,11 @@ run_cmd do
       ``FastRR.group_means, ``FastRR.balance_diagonal, ``FastRR.balance_full,
       ``FastRR.balance_nonneg, ``FastRR.balance_flip, ``FastRR.stable_sorted,
       ``FastRR.no_padding, ``FastRR.selected_hotelling, ``FastRR.selected_diagonal,
+      ``FastRR.contrast_rational, ``FastRR.numerator_tail, ``FastRR.complement_filter,
+      ``FastRR.zero_slope_iff, ``FastRR.screened_tail, ``FastRR.paired_rank, ``FastRR.reverse_rank,
+      ``FastRR.rank_exists, ``FastRR.rank_unique, ``FastRR.rank_refinement,
+      ``FastRR.refined_selection, ``FastRR.type7_selection,
+      ``FastRR.strict_cutoff, ``FastRR.fiducial_inversion,
       ``FastRR.calibrated_repair, ``FastRR.affine_statistic,
       ``FastRR.slope_nonneg, ``FastRR.unbounded, ``FastRR.pValue_recovered,
       ``FastRR.calibration, ``FastRR.repaired_pValue, ``FastRR.balance_error,

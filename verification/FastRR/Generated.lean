@@ -72,11 +72,14 @@ def components {n : ℕ} (G : ℝ × ℝ × ℝ) (y obs : Fin n → ℝ) (n0 n1 
   let center := (average y)
   let offset := (center * ((r / n1) - (((n : ℝ) - r) / n0)))
   ((((s / n1) - (((∑ i, (y i - center)) - s) / n0)) + offset),
-   ((r / n1) - ((m / n1) - (((∑ i, obs i) - m) / n0))),
+   (((r - m) / n1) + (((∑ i, obs i) - m) / n0)),
    r)
 
-def eval (a slope tau : ℝ) : ℝ :=
-  (a + (tau * slope))
+def crossing (a slope theta : ℝ) : ℝ :=
+  ((theta - a) / slope)
+
+def contrastQ (treated total n n1 : ℝ) : ℝ :=
+  (((n * treated) - (n1 * total)) / (n1 * (n - n1)))
 
 def pValue {b : ℕ} (a : Fin b → ℝ) (tauObs : ℝ) : ℝ :=
   (∑ i, if (|a i| ≥ |tauObs|) then (1 : ℝ) else 0) / (b : ℝ)

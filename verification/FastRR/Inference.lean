@@ -25,16 +25,19 @@ theorem recovered_eq (scale : ℝ) (hs : scale ≠ 0) :
       rw [mul_assoc, div_mul_cancel₀ _ hs, mul_sub]
   simp only [recovered, Jax.moments, Jax.components, hc, contrast_dot,
     Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  exact Prod.ext (by dsimp; ring) rfl
+  exact Prod.ext (by dsimp; ring) (Prod.ext (by dsimp; ring) rfl)
+
+/-- The real affine statistic whose crossing the R helper computes. -/
+def affine (a slope tau : ℝ) : ℝ := a + tau * slope
 
 /-- Evaluate the sharp-null potential outcomes directly. -/
 def impute (tau : ℝ) (i : Fin n) : ℝ := y i - obs i * tau + w i * tau
 
 theorem affine_statistic (hw : Binary w) (scale tau : ℝ) (hs : scale ≠ 0) :
     let g := recovered w y obs n0 n1 scale
-    Jax.eval g.1 g.2.1 tau = contrast w (impute w y obs tau) n0 n1 := by
+    affine g.1 g.2.1 tau = contrast w (impute w y obs tau) n0 n1 := by
   rw [recovered_eq w y obs n0 n1 scale hs]
-  simp only [Jax.eval, ← contrast_self w n0 n1 hw]
+  simp only [affine, ← contrast_self w n0 n1 hw]
   unfold contrast impute
   simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by ring
@@ -54,7 +57,7 @@ theorem slope_nonneg (hw : Binary w) (ho : Binary obs) (h₀ : 0 < n0) (h₁ : 0
 
 theorem observed_fixed (hw : Binary w) (scale tau : ℝ) (hs : scale ≠ 0) :
     let g := recovered w y w n0 n1 scale
-    Jax.eval g.1 g.2.1 tau = contrast w y n0 n1 := by
+    affine g.1 g.2.1 tau = contrast w y n0 n1 := by
   dsimp only
   rw [affine_statistic w y w n0 n1 hw scale tau hs]
   congr 1
@@ -67,12 +70,12 @@ already exceed the tail threshold. -/
 theorem unbounded (a slope : Fin b → ℝ) (theta cutoff : ℝ)
     (h : cutoff < ((Finset.univ.filter fun i => slope i = 0 ∧ a i = theta).card : ℝ))
     (tau : ℝ) :
-    cutoff < ((Finset.univ.filter fun i => Jax.eval (a i) (slope i) tau ≤ theta).card : ℝ) ∧
-    cutoff < ((Finset.univ.filter fun i => theta ≤ Jax.eval (a i) (slope i) tau).card : ℝ) := by
+    cutoff < ((Finset.univ.filter fun i => affine (a i) (slope i) tau ≤ theta).card : ℝ) ∧
+    cutoff < ((Finset.univ.filter fun i => theta ≤ affine (a i) (slope i) tau).card : ℝ) := by
   constructor <;> apply lt_of_lt_of_le h <;> apply Nat.cast_le.mpr <;>
     apply Finset.card_le_card <;> intro i hi <;>
     obtain ⟨hi, hs, ha⟩ := Finset.mem_filter.mp hi <;>
-    exact Finset.mem_filter.mpr ⟨hi, by simp [Jax.eval, hs, ha]⟩
+    exact Finset.mem_filter.mpr ⟨hi, by simp [affine, hs, ha]⟩
 
 variable (a : Fin b → ℝ) (theta : ℝ)
 
