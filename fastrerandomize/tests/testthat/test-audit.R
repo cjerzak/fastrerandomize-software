@@ -69,3 +69,28 @@ test_that("public singleton weights and exact validation match traced ranks and 
   expect_equal(as.numeric(d), c(4, 6))
   invisible(generate_randomizations_exact(4, 2))
 })
+
+test_that("the default filter includes all cutoff ties at either endpoint", {
+  skip_if_no_jax()
+  for (t in 2:3) for (diag in c(TRUE, FALSE)) for (p in c(0, .3, 1)) {
+    x <- c(1:5, 9)
+    X <- cbind(x, 2*x) # rank deficient, both scores proportional to D^2
+    W <- t(utils::combn(6, t, function(i) as.numeric(seq_len(6) %in% i)))
+    scores <- as.numeric((6*W - t) %*% x)^2
+    expected <- W[scores <= stats::quantile(scores, p), , drop = FALSE]
+    out <- suppressWarnings(generate_randomizations_exact(6, t, X, p, diag))
+    expect_equal(fastrerandomize:::.to_r(out$candidate_randomizations), expected)
+    expect_length(as.numeric(fastrerandomize:::.to_r(out$M_candidate_randomizations)),
+                  nrow(expected))
+  }
+})
+
+test_that("nearby scores are ordered using the original covariates", {
+  skip_if_no_jax()
+  # With two treated units there are three different complementary pairs.
+  # Only one pair attains the minimum despite float32 rounding all x to 1.
+  x <- 1 + 2^-50 * c(0, 1, 3, 5)
+  out <- suppressWarnings(generate_randomizations_exact(4, 2, matrix(x), 0))
+  expect_equal(fastrerandomize:::.to_r(out$candidate_randomizations),
+               rbind(c(1, 0, 0, 1), c(0, 1, 1, 0)))
+})

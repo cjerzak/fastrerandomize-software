@@ -177,7 +177,8 @@ check_jax_availability <- function(conda_env = "fastrerandomize_env",
   S <- stats::cov(X)
   L <- .psd_inv_sqrt(S)
   Xw <- if (approximate_inv) sweep(Xc, 2L, sqrt(S_inv_approx), "*") else Xc %*% L
-  list(Xw = Xw, S_inv = L %*% t(L), S_inv_approx = S_inv_approx)
+  list(Xw = Xw, S_inv = L %*% t(L), S_inv_approx = S_inv_approx,
+       L = if (!approximate_inv) L)
 }
 
 .is_default_threshold <- function(threshold_func) {
