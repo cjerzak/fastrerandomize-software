@@ -242,12 +242,15 @@ check_jax_availability <- function(conda_env = "fastrerandomize_env",
 # a_w = D(Y, w), b_w = D(obsW, w), c_w = sum(w) / n1. G holds the per-row sums
 # w . (Y - mean(Y)), w . obsW, and sum(w).
 .fi_components <- function(G, Y, obsW, n0, n1) {
-  r <- G[, 3L]
-  s <- G[, 1L] + mean(Y) * r
+  r <- round(G[, 3L])
   m <- round(G[, 2L])
-  r <- round(r)
+  s <- G[, 1L]
+  center <- mean(Y)
+  # Work with centered totals throughout. The offset cancels for fixed-size
+  # assignments. Reconstructing the raw totals first loses small contrasts.
+  offset <- center * (r / n1 - (length(Y) - r) / n0)
   list(
-    a = s / n1 - (sum(Y) - s) / n0,
+    a = s / n1 - (sum(Y - center) - s) / n0 + offset,
     slope = r / n1 - (m / n1 - (sum(obsW) - m) / n0),
     r = r
   )
@@ -291,6 +294,14 @@ check_jax_availability <- function(conda_env = "fastrerandomize_env",
     stop("'c_initial' must be a finite positive number.", call. = FALSE)
   }
   as.numeric(c_initial) / 2
+}
+
+.fi_search_gain <- function(alpha) {
+  # z * dnorm(z) is maximized at z = 1 on the positive half-line.
+  # Use that minimum gain once the quantile falls below 1 to avoid a
+  # singularity at alpha = 0.5 and a reversed search above it.
+  z <- max(1, stats::qnorm(alpha, lower.tail = FALSE))
+  2 / (z * stats::dnorm(z))
 }
 
 .fi_search_grid <- function(bounds, tau_obs, length.out = 100L) {

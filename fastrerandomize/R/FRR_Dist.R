@@ -119,6 +119,8 @@ fast_distance <- function(
   if (!is.null(weights)) {
     assertthat::assert_that(length(weights) == p_dim,
                             msg = "length(weights) must equal ncol(A).")
+    assertthat::assert_that(is.numeric(weights) && all(is.finite(weights)) && all(weights >= 0),
+                            msg = "weights must be finite and nonnegative.")
     w_jax <- jnp$array(as.numeric(weights), dtype = jnp$float32)
   }
   
@@ -183,7 +185,7 @@ fast_distance <- function(
     
     chunk <- if (gemm_metric) {
       d2 <- fastrr_env$PairwiseSqEuclidGemm(A_chunk, B_jax, idx, B_was_null)
-      if (metric == "sqeuclidean" || squared) d2 else jnp$sqrt(d2 + 1e-12)
+      if (metric == "sqeuclidean" || squared) d2 else jnp$sqrt(d2)
     } else switch(
       metric,
       manhattan = if (!is.null(w_jax)) {
@@ -211,7 +213,7 @@ fast_distance <- function(
       },
       mahalanobis = {
         d2 <- fastrr_env$PairwiseMahalanobisFull(A_chunk, B_jax, S_inv)
-        if (squared) d2 else jnp$sqrt(d2 + 1e-12)
+        if (squared) d2 else jnp$sqrt(d2)
       },
       stop("Unknown metric: ", metric)
     )

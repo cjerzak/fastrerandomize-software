@@ -31,7 +31,8 @@ preserves the standard update scale.}
 \item{n_search_attempts}{Number of bracket search attempts (default 500).}
 }
 \value{
-2-element numeric vector [lower, upper] or [NA, NA] if none accepted.
+2-element numeric vector [lower, upper], unbounded when fixed ties
+  exceed both tail thresholds, or [NA, NA] if none accepted.
 }
 \description{
 Fiducial interval logic in base R, for randomization test

@@ -347,3 +347,48 @@ test_that("GEMM-form distances match double-precision references", {
   expect_equal(fastrerandomize::fast_distance(x1, metric = "sqeuclidean"),
                as.matrix(stats::dist(x1))^2, ignore_attr = TRUE, tolerance = 1e-6)
 })
+
+test_that("p-values preserve ties across offsets, underflow and overflow", {
+  w <- c(1, 1, 0, 0)
+  cand <- rbind(w, 1 - w, c(1, 0, 1, 0))
+  for (y in list(1e15 + w / 8, w * 1e-48, w * 1e42)) {
+    result <- randomization_test(w, y, candidate_randomizations = cand)
+    expect_equal(result$p_value, 2 / 3)
+  }
+})
+
+test_that("inference rejects rounded binary values and inconsistent input copies", {
+  w <- c(1, 1, 0, 0)
+  cand <- rbind(w, 1 - w)
+  expect_error(randomization_test(w, 1:4, candidate_randomizations = cand + 1e-10 * cand),
+               "only 0 and 1")
+  invisible(fastrerandomize:::.ensure_backend("fastrerandomize_env", TRUE))
+  e <- env()
+  expect_error(randomization_test(w, 1:4, candidate_randomizations = cand,
+                                  candidate_randomizations_array = e$jnp$array(1 - cand)),
+               "must agree")
+  expect_error(randomization_test(w, 1:4, candidate_randomizations = cand,
+                                  n0_array = e$jnp$array(0L)), "group sizes")
+  expect_equal(randomization_test(w, 1:4, candidate_randomizations = cand,
+                                  candidate_randomizations_array = e$jnp$array(cand))$p_value, 1)
+})
+
+test_that("row validation rejects non-binary assignments with the right sum", {
+  invisible(fastrerandomize:::.ensure_backend("fastrerandomize_env", TRUE))
+  e <- env()
+  W <- rbind(c(2, 0, 0, 0), c(0, 1, 1, 0), c(1, 0, 0, 0))
+  bad <- e$InvalidRows(e$jnp$array(W, dtype = e$jnp$int32), 2L)
+  expect_identical(as.logical(to_r(bad)), c(TRUE, FALSE, TRUE))
+})
+
+test_that("two-sided fiducial gain stays positive at and above alpha = 0.5", {
+  w <- c(1, 1, 0, 0)
+  for (alpha in c(0.5, 0.6, 0.999)) {
+    expect_gt(fastrerandomize:::.fi_search_gain(alpha), 0)
+    result <- randomization_test(w, 1:4, alpha, rbind(w, 1 - w), findFI = TRUE)
+    expect_equal(result$FI, c(-Inf, Inf))
+    expect_equal(randomization_test_R(w, 1:4, rbind(w, 1 - w), TRUE, alpha)$FI, result$FI)
+    bounded <- randomization_test(w, 1:4, alpha, rbind(1 - w, c(0, 1, 0, 1)), findFI = TRUE)
+    expect_length(bounded$FI, 2L)
+  }
+})

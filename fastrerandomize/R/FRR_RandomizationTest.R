@@ -24,6 +24,7 @@
 #' @return Returns an S3 object with slots: \itemize{
 #'   \item `p_value` A numeric value or vector representing the p-value of the test (or the expected p-value under the prior structure specified in the function inputs).
 #'   \item `FI` A numeric vector representing the fiducial interval if \code{findFI=TRUE}.
+#'     Returns \code{c(-Inf, Inf)} if fixed ties alone exceed both tail thresholds.
 #'   \item `tau_obs` A numeric value or vector representing the estimated treatment effect(s).
 #'   \item `fastrr_env` The fastrerandomize environment. 
 #'   \item `candidate_randomizations` The candidate matrix, when supplied as an R matrix;
@@ -144,6 +145,13 @@ randomization_test <- function(obsW = NULL,
   }
   if (!is.null(candidate_randomizations)) {
     candidate_randomizations <- as.matrix(candidate_randomizations)
+    # Test the original values before float32 conversion can round to 0 or 1.
+    if ((!is.numeric(candidate_randomizations) && !is.logical(candidate_randomizations)) ||
+        anyNA(candidate_randomizations) ||
+        (is.double(candidate_randomizations) &&
+         !all(candidate_randomizations == 0 | candidate_randomizations == 1))) {
+      stop("Candidate randomizations must contain only 0 and 1 values.", call. = FALSE)
+    }
     if (nrow(candidate_randomizations) == 0L ||
         ncol(candidate_randomizations) != length(obsW)) {
       stop("'candidate_randomizations' must have one column per observed unit and at least one row.",
@@ -161,6 +169,10 @@ randomization_test <- function(obsW = NULL,
   if(is.null(candidate_randomizations_array)){
       candidate_randomizations_array <- jnp$array(candidate_randomizations,
                                                   dtype = jnp$float32)
+  } else if (!is.null(candidate_randomizations) &&
+             !isTRUE(.to_r(jnp$array_equal(candidate_randomizations_array,
+                                           jnp$array(candidate_randomizations))))) {
+    stop("The supplied candidate matrix and JAX array must agree.", call. = FALSE)
   }
   candidate_shape <- as.integer(unlist(reticulate::py_to_r(
     reticulate::py_get_attr(candidate_randomizations_array, "shape"))))
@@ -176,14 +188,24 @@ randomization_test <- function(obsW = NULL,
   n0 <- if (is.null(n0_array)) sum(obsW == 0) else as.numeric(.to_r(n0_array))
   n1 <- if (is.null(n1_array)) sum(obsW == 1) else as.numeric(.to_r(n1_array))
 
+  if (length(n0) != 1L || length(n1) != 1L || !is.finite(n0) || !is.finite(n1) ||
+      n0 != sum(obsW == 0) || n1 != sum(obsW == 1)) {
+    stop("'n0_array' and 'n1_array' must match the observed group sizes.", call. = FALSE)
+  }
+
   # perform randomization inference using input data
   {
     # One pass over the candidates; every statistic below is linear in these sums
+    centered <- obsY - mean(obsY)
+    magnitude <- max(abs(centered))
+    # Keep even a full row sum in the normal float32 range for large inputs.
+    scale <- if (magnitude > 2^126 / length(obsY)) magnitude else 1
     G <- matrix(.to_r(fastrr_env$CandidateMoments(
       candidate_randomizations_array,
-      jnp$array(obsY - mean(obsY), dtype = jnp$float32),
+      jnp$array(centered / scale, dtype = jnp$float32),
       jnp$array(obsW, dtype = jnp$float32)
     )), ncol = 3L)
+    G[, 1L] <- G[, 1L] * scale
     fi <- .fi_components(G, obsY, obsW, n0, n1)
     if (any(fi$r != n1)) {
       warning("Some candidate randomizations do not have the observed number of treated units.",
@@ -193,8 +215,11 @@ randomization_test <- function(obsW = NULL,
 
     # Re-evaluate in double precision the candidates whose |statistic| is within
     # float32 error of |tau_obs|, so that exact ties (e.g. obsW itself) stay ties
-    tol <- 4 * length(obsY) * 2^-24 * sum(abs(obsY - mean(obsY))) * (1 / n1 + 1 / n0)
-    near <- which(abs(abs(fi$a) - abs(tau_obs)) <= tol)
+    # Include subnormal inputs flushed to zero and rounding in the two
+    # uncentered double means. Recompute overflowed device totals too.
+    tol <- (4 * length(obsY) * (2^-24 * sum(abs(centered)) + scale * 2^-126) +
+            8 * .Machine$double.eps * max(abs(obsY)) * length(obsY)) * (1 / n1 + 1 / n0)
+    near <- which(!is.finite(fi$a) | abs(abs(fi$a) - abs(tau_obs)) <= tol)
     if (length(near) > 0L) {
       near_rows <- if (!is.null(candidate_randomizations)) {
         candidate_randomizations[near, , drop = FALSE]
@@ -206,7 +231,10 @@ randomization_test <- function(obsW = NULL,
     }
     p_value <- mean( abs(fi$a) >= abs(tau_obs) )
 
-    if( findFI ){
+    # Fixed ties contribute to both inclusive tails for every effect.
+    if (findFI && mean(fi$slope == 0 & fi$a == tau_obs) > alpha / 2) {
+      FI <- c(-Inf, Inf)
+    } else if (findFI) {
       # Statistic of candidate i at hypothesized effect tau: a[i] + tau * slope[i]
       a <- fi$a
       slope <- fi$slope
@@ -219,8 +247,7 @@ randomization_test <- function(obsW = NULL,
         upperBound_estimate_step_t <- initial_bounds[2]
 
         #setting optimal c
-        z_alpha <- stats::qnorm( p = (1-alpha) )
-        k <- 2 / (  z_alpha *   (2 * pi)^(-1/2) * exp( -z_alpha^2 / 2)  )
+        k <- .fi_search_gain(alpha)
         for(step_t in 1:n_search_attempts){
           #initialize for next step
           perm_index <- sample(1:nrow(G), size=1)

@@ -130,7 +130,7 @@ generate_randomizations_exact <- function(
   ZerosHolder <- jnp$zeros(as.integer(n_units), dtype = jnp$int32)
   candidate_randomizations <- fastrr_env$InsertOnesVectorized(combinations, ZerosHolder)
   .assert_valid_rows(
-    .to_r(jnp$sum(jnp$not_equal(jnp$sum(candidate_randomizations, 1L), n_treated))),
+    .to_r(jnp$sum(fastrr_env$InvalidRows(candidate_randomizations, n_treated))),
     n_treated
   )
   candidate_randomizations <- candidate_randomizations$astype(jnp$uint16)

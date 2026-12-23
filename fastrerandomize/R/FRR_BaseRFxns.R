@@ -171,7 +171,8 @@ compute_diff_at_tau_for_oneW_R <- function(Wprime, obsY, obsW, tau) {
 #'   preserves the standard update scale.
 #' @param n_search_attempts Number of bracket search attempts (default 500).
 #'
-#' @return 2-element numeric vector [lower, upper] or [NA, NA] if none accepted.
+#' @return 2-element numeric vector [lower, upper], unbounded when fixed ties
+#'   exceed both tail thresholds, or [NA, NA] if none accepted.
 #'
 #' @export
 find_fiducial_interval_R <- function(obsW, obsY, allW, tau_obs, alpha = 0.05, 
@@ -181,14 +182,17 @@ find_fiducial_interval_R <- function(obsW, obsY, allW, tau_obs, alpha = 0.05,
     stop("'alpha' must be a finite number strictly between 0 and 1.", call. = FALSE)
   }
   step_multiplier <- .fi_step_multiplier(c_initial)
+  if (mean(apply(allW, 1L, function(w) all(w == obsW))) > alpha / 2 &&
+      tau_obs == diff_in_means_R(obsY, obsW)) {
+    return(c(-Inf, Inf))
+  }
   
   # Attempt random bracket approach
   initial_bounds <- .fi_initial_bounds(tau_obs)
   lowerBound_est <- initial_bounds[1]
   upperBound_est <- initial_bounds[2]
   
-  z_alpha <- qnorm(1 - alpha)
-  k <- 2 / (z_alpha * (2 * pi)^(-1/2) * exp(-z_alpha^2 / 2))
+  k <- .fi_search_gain(alpha)
   
   n_allW <- nrow(allW)
   

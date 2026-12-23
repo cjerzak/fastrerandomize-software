@@ -51,6 +51,7 @@ Default is \code{TRUE}.}
 Returns an S3 object with slots: \itemize{
 \item \code{p_value} A numeric value or vector representing the p-value of the test (or the expected p-value under the prior structure specified in the function inputs).
 \item \code{FI} A numeric vector representing the fiducial interval if \code{findFI=TRUE}.
+Returns \code{c(-Inf, Inf)} if fixed ties alone exceed both tail thresholds.
 \item \code{tau_obs} A numeric value or vector representing the estimated treatment effect(s).
 \item \code{fastrr_env} The fastrerandomize environment.
 \item \code{candidate_randomizations} The candidate matrix, when supplied as an R matrix;

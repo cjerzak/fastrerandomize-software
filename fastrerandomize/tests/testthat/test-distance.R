@@ -111,3 +111,12 @@ test_that("fast_distance as_dist returns dist object", {
   D <- fastrerandomize::fast_distance(X, metric = "euclidean", as_dist = TRUE)
   expect_s3_class(D, "dist")
 })
+
+test_that("unsquared distances preserve exact zeros and reject negative weights", {
+  X <- matrix(c(1, 2, 3, 4, 5, 6), ncol = 2)
+  for (metric in c("euclidean", "mahalanobis")) {
+    expect_equal(diag(fast_distance(X, metric = metric, row_batch_size = 2L)), rep(0, 3),
+                 tolerance = 0)
+  }
+  expect_error(fast_distance(X, metric = "manhattan", weights = c(1, -1)), "nonnegative")
+})

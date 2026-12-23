@@ -18,6 +18,18 @@
 
 ## Correctness and Reliability
 
+* The randomization test keeps centered sums through the final contrast and
+  rechecks ties when float32 underflows or the original means lose precision.
+  It rejects nonbinary R inputs before rounding, inconsistent candidate
+  copies and incorrect group counts.
+* Both fiducial searches now return unbounded limits when fixed ties alone
+  exceed both tail thresholds. They use the minimum normal search gain when
+  the normal quantile falls below one, avoiding a division by zero at
+  `alpha = 0.5`. The gain at the default significance level is unchanged.
+* Assignment validation checks binary entries as well as row sums. Unsquared
+  Euclidean and Mahalanobis distances preserve zeros, and negative or
+  nonfinite feature weights are rejected.
+
 * Monte Carlo permutations now use an int32 payload. The previous int8 payload
   produced assignments with the wrong number of treated units on some GPU
   backends (observed on ROCm for `n_units >= 256`). Every generated assignment,
