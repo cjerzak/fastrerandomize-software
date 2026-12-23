@@ -1,17 +1,1593 @@
 {
+  "public": [
+    {
+      "kernel": "BatchScore",
+      "dimensions": [
+        8,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, [*], *, *, *, *, *))",
+        [
+          [
+            [
+              8,
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              8
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              8
+            ],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "e237b875073fe7d93467f5b6a325be76ec72b79c0dd165d21f4fed973df7a27d"
+    },
+    {
+      "kernel": "CandidateMoments",
+      "dimensions": [
+        15,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              15,
+              6
+            ],
+            "uint16",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15,
+              3
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "0f2dc1464d1b6b4acdaf6737f89ba9d7982ac51f2458c8c35034bd2bffc6c40a"
+    },
+    {
+      "kernel": "CandidateMoments",
+      "dimensions": [
+        16,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              16,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              16,
+              3
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "ceb621e886437e41a4e43447ca6b31d0c2bb6a70fadc90019b0c9642ed8a4f80"
+    },
+    {
+      "kernel": "CandidateMoments",
+      "dimensions": [
+        3,
+        4,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              3,
+              4
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              4
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              4
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              3,
+              3
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "5a20a546aa1a0f3d975798821454a8657c632e1df1740a2d0f3fb684ef6fe698"
+    },
+    {
+      "kernel": "CounterScore",
+      "dimensions": [
+        5,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, [*], *, *, *, *, *))",
+        [
+          [
+            [
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              5
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              5
+            ],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "11cfefe91c7c93565029758e3f300b798ba8120c0456f73f6e67ffa50ed913e7"
+    },
+    {
+      "kernel": "FusedScore",
+      "dimensions": [
+        8,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, [*], *, *, *, *, *))",
+        [
+          [
+            [
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              8
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              4
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *, *])",
+        [
+          [
+            [
+              32
+            ],
+            "int32",
+            false
+          ],
+          [
+            [
+              32
+            ],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "b26f9d1b6428a326ce1bce17747c5386589a9a3ad2c4e6ca3e09da14cbafd7ff"
+    },
+    {
+      "kernel": "InsertOnesVectorized",
+      "dimensions": [
+        15,
+        6,
+        1,
+        2
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              2,
+              15
+            ],
+            "int32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15,
+              6
+            ],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "23fe01aee0264b6b79f8e018db83b14e59f36f1cac60b554bf968c0c9a11068f"
+    },
+    {
+      "kernel": "InvalidRows",
+      "dimensions": [
+        15,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              15,
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15
+            ],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "graph": "cf8ae2dee079f26d80ad808d213b342e6a453a4922c12df163dc0debd377e39b"
+    },
+    {
+      "kernel": "IsBinary",
+      "dimensions": [
+        15,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*,))",
+        [
+          [
+            [
+              15,
+              6
+            ],
+            "uint16",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "graph": "b14c5e798f17cd158120cefeae4e611e4ceadc603f4b83254fededc29b15ecba"
+    },
+    {
+      "kernel": "IsBinary",
+      "dimensions": [
+        16,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*,))",
+        [
+          [
+            [
+              16,
+              6
+            ],
+            "int8",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "graph": "1a50cc2e4e908ca95798c5dc66d77733d52283ec19a787addea43bbdaa80a57e"
+    },
+    {
+      "kernel": "IsBinary",
+      "dimensions": [
+        3,
+        4,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*,))",
+        [
+          [
+            [
+              3,
+              4
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "graph": "04d78df4d576a1927c92541b3700d25b194aeac49ee2395df4763dd006e2bf99"
+    },
+    {
+      "kernel": "MCRegenerate",
+      "dimensions": [
+        1,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              1,
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              1,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "ea2b97342b6e6d951c9ebe5b356c81b8558cdc421189405a43a3646f270760a2"
+    },
+    {
+      "kernel": "MCRegenerate",
+      "dimensions": [
+        5,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              5,
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              5,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "897f89bd4e5262525952188c8a530abe153e4c51df639c90ea302946ee50d426"
+    },
+    {
+      "kernel": "MCRegenerate",
+      "dimensions": [
+        8,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              8,
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              8,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "da42feba23de87f74988989ebbed4b608bdd65aa307e65fefba3a30f120bb1ce"
+    },
+    {
+      "kernel": "PairwiseChebyshev",
+      "dimensions": [
+        6,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              6,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "5429855ac051c1c8b8c9af447a8f8d17b4d7f4b2c7dd78b801187a37539a693f"
+    },
+    {
+      "kernel": "PairwiseCosine",
+      "dimensions": [
+        6,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              6,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "ee8d65a5c1907e6c6bb40f4fc0a96b8e08edd35ef83f2f3b33fdd3a5f3ade0df"
+    },
+    {
+      "kernel": "PairwiseMahalanobisFull",
+      "dimensions": [
+        6,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              2,
+              2
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              6,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "fa63812f5393b7b2651ecc9f83ee07180cea7bc5d0262c286a31b637cb8ec54b"
+    },
+    {
+      "kernel": "PairwiseManhattan",
+      "dimensions": [
+        6,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              6,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "faed951424baa6275db112ec15dca29f5e9ccbc5d634946efd1514709d2c8ff7"
+    },
+    {
+      "kernel": "PairwiseMinkowski",
+      "dimensions": [
+        6,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              6,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "8151a1c92655cdd8b7b09d56281f05c6bb4d3080c06d4bd2656fc52d8f7a76e0"
+    },
+    {
+      "kernel": "PairwiseSqEuclidGemm",
+      "dimensions": [
+        2,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              2,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              2
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              2,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "e340d248add9a639de5b9d6c0e4376f4792c5e073168353a5d4bf078f4f37735"
+    },
+    {
+      "kernel": "PairwiseSqEuclidGemm",
+      "dimensions": [
+        4,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              4,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              4
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              4,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "03ea66c8d463b0c861d670fa52c79485e51d0181afd58890a8ead62f929cd5b9"
+    },
+    {
+      "kernel": "PairwiseWeightedMinkowski",
+      "dimensions": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              1,
+              1
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              1
+            ],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              1,
+              2
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "5c9fa3da788bcf2dddebd36e4e6e78c18ceb34c28cddbb1cd5fdba19abfa21f6"
+    },
+    {
+      "kernel": "SortBalance",
+      "dimensions": [
+        32,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*,))",
+        [
+          [
+            [
+              32
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              32
+            ],
+            "int32",
+            false
+          ],
+          [
+            [
+              32
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "fa4d1029ddec4d0c0310e4448bf15e929530c7641807615d1f9b3b908ce0cd43"
+    },
+    {
+      "kernel": "SortBalance",
+      "dimensions": [
+        35,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*,))",
+        [
+          [
+            [
+              35
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              35
+            ],
+            "int32",
+            false
+          ],
+          [
+            [
+              35
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "36dad020d0b2467c233fba63bc17d9d955ff0d285cf646c9b9a93e5f66283750"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        1,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              1
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "2b720ea9c09a6c37ee89343dbd8abc272ab06e6f90940e2e1b7698d0d342bff5"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        15,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              15,
+              6
+            ],
+            "uint16",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "0d1b64ffc4db41343906c005238e46f7e155c8f476672340624f20820b9b083a"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        5,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              5,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              5
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "e6b151c8438d8fd3e992de0cae4cc9d9a7b4f28c11ea1afd1eba440714b4a771"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        8,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              8,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              8
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "b496c9f18ba105dba5c4653e144cd916e0a4c26f949a2358110b586b960e3d48"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        15,
+        6,
+        64,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              64
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              15,
+              6
+            ],
+            "uint16",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "19ae565970df5cd18665e295a525403052f58a15ae824dbbe96343d7b9aba631"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        15,
+        6,
+        65,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              65
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              15,
+              6
+            ],
+            "uint16",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "f2cc7e280710f57c1ff4b961efe53b60ef9e70c762c5a7f72943d4e56f2f0469"
+    }
+  ],
   "host": {
     ".prepare_X": "0c4a4c1828121d11d37ec1aac64faabf1b6b6e18686ccbf2ccb2465d009e80a4",
-    ".balance_design": "9ee40b4c4d27a42ef0c1c2e5e7cf98b66573b8a7e14db341b22688f0972b8d42",
+    ".balance_design": "cb8a58c4db31447c42b3ac3b934663af137f1df86e1a1f3757b90badb582a478",
     ".psd_inv_sqrt": "3a153afd84b5cbd249f80228244d55bc68ef0ad4a87935ec3f9b80fabe7f72f8",
     ".psd_factor": "b38fb8a2629d2c6e7ca02cf11b7f1326ab9e7df61884d41112028b4e92cc6101",
-    ".fi_components": "d628a5b50bc76cf5cb4ad1241db5b34f5c6f29024f96c5b055fa9a0ee673b4c0",
-    ".dim64": "39e504ee439591f730d8ff31c40c8aee07ff0d16ef7f5248284691bca445b8d2",
-    ".fi_search_gain": "0b0d67d1b5dd990c6333e422b0978d1ebdb9d1fa2475baf467e840b9dcba528b",
-    ".fi_accepted_range": "c6412b1d7db2604f7e44af6499963fc969c33e3be7163b7d7e04e6f6007e364e",
-    "generate_randomizations_exact": "896adb9b81839a28f73e37595e625b24715c76f8982c71f38e6ea5e42c9fea77",
+    "initialize_jax": "bd5422aa1604b3709b25d29bddc802a50562ba62d18c59641402418df414c2fa",
+    ".mc_scorers": "2fc429e289362a72241d17717151ec4ff07748f49d20e2b284de83d715a7bb34",
+    ".fi_components": "1d52c7cf420afa3a9e4da10faab5d69bf2703c4a31173a1ca5f78aa41bbe153b",
+    ".fi_slope": "cddb819a016a4eb91e890a2aff662f6fc0fdff0592c7fb2934aa61a2ddc20f9b",
+    ".inference_data": "8a5a2a24372dd53f8046c29c2ca15f9030b0bb058f5cc4c69c37234220013e32",
+    ".inference_p": "4e1bfd99da45db4a863453e2bf362177a01df9f49cdf0a200ad58d2044d75d41",
+    ".exact_rows": "4c101510f2260501c31fbd1393d7c02f3957753e0f65074d1c98716eb283b429",
+    ".exact_counts": "37f80294763f2bcd8d2680eae66930fbb4c587c1ff8a6106f6b594b27bdcb5be",
+    ".candidate_rows": "b5b53ca3e95fb665b434fb25cd9c8f575aa44a646460ab0c0d5f2a85dad3856b",
+    ".refine_rows": "82e6edfb4886543220f11cb36a9c8f41cdb186dcb5c32b254e35328fec06935a",
+    ".rank_window": "89782048a9de60a080ccbd9ee4e8f6b886f0536dfaf926e217f661fb83e26323",
+    ".rational_kth": "501055cfaef89f450934277ae6732c0ccfc34c4c21ad5c005d9d72e52f7137ce",
+    ".contrast_q": "880b2dabc9205d96a0f7b751264a4d896b95d78694252591e4939c781b50dcca",
+    ".tail_hits": "edab789d9e6214be050776a678bde3ef6c48dd4fa69c48110c58255bf078d56b",
+    ".as_double": "ab1664cc97e37478a85066ffe5d15c3e7f50ed064df42abf5047595c70fba967",
+    ".crossing": "adca1f0264204d57456cdfe610d10afc54795e1098cb8d026580f4045526574e",
+    ".fiducial": "3b20f68a8ef7407e3ad9961735cd1cb0758f562aa02eb2d49dc580f1c4f9ecb8",
+    ".exact_selection": "4e4dbd938096669f62f8d973cdc6d95eb39e2cd793f6a04b5db0965445911994",
+    ".balance_radius": "5a51eda10817c9e4aa1c5c6fcdae509e2adda6945d69571c477d2abbc3bda8f4",
+    ".balance_q": "893651bfc28a00ddfbeb2178c067499888709cd15f0285f3324925ac6df4f67c",
+    ".base_inference": "9f73f246cf43eccb74fc8efad8c5b2bcae3b5150fcbfcbad5e18edd1d4dd1322",
+    "randomization_test_R": "a151a927c74df1aca546d9694621ed50728a2a60d9883d89ae34509f5047247d",
+    "find_fiducial_interval_R": "fd168b2f80b9da1b9a1d28924d1c6b8b9b0de94c06ddf5ac9cc7622c1451a169",
+    "generate_randomizations_exact": "662dfaa83d93c90a79dcbca891d75f8a11868493e82b0664ee9197cad8707558",
     "generate_randomizations_mc": "1281582864e784d76c25b8ed39742d769327c2a69effd3da9bed074dd78283a1",
-    "randomization_test": "41b4b3358dacbe5f0253835df4e1af90bcfbccc0804cbf5d22a2379b5276ac64",
-    "fast_distance": "d63cd8ef42b7e668a34a6785c85472e5b4540a0cf5dc05ccd4dd2c89b5b8a28b"
+    "randomization_test": "ea4cbb32b32b8a94de9add5ff1b50e545a32dabe89611a21417e29ef7fb24d23",
+    "fast_distance": "17493a92a87140b96b4f8a6b49dd5e9804a073df1d0465d4c54c6d1723668873"
   },
   "jax": "0.11.2",
   "jaxlib": "0.11.2",

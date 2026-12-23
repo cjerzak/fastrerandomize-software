@@ -9,7 +9,9 @@ import jax
 import jaxlib
 import numpy as np
 from observe import observe
+from public_calls import check_public, mutate_public
 from test_trace import mutate
+from test_observe import check_observations
 from trace_ir import fingerprint, lower, programs, require
 from translate import TRIPLE, VEC, decl, translate
 
@@ -38,6 +40,8 @@ def host(tree, names, index=None):
         require(args in (["G2"], ["G3"]), "only exact integer counts can be rounded away")
         return host(args[0], names)
     vals = [host(a, names, index) for a in args]
+    if op == ".fi_slope":
+        return host(r.slope, dict(zip(("r", "m", "treated", "n0", "n1"), vals, strict=True)))
     if op == "(":
         return vals[0]
     if op == "abs":
@@ -56,11 +60,12 @@ def host_program():
     body += "(" + ",\n   ".join(host(t, names) for t in r.components) + ")"
     return [
         decl("components", "n", f"(G : {TRIPLE}) (y obs : {VEC}) (n0 n1 : ℝ)", TRIPLE, body),
-        "def eval (a slope tau : ℝ) : ℝ :=\n  "
-        + host(r.evaluate, {"a": "a", "slope": "slope", "tau_pseudo": "tau"})
-        + "\n",
+        "def crossing (a slope theta : ℝ) : ℝ :=\n  "
+        + host(r.crossing, {"a": "a", "slope": "slope", "tau_obs": "theta"}) + "\n",
+        "def contrastQ (treated total n n1 : ℝ) : ℝ :=\n  "
+        + host(r.contrast, {key: key for key in ("treated", "total", "n", "n1")}) + "\n",
         decl(
-            "pValue", "b", "(a : Fin b → ℝ) (tauObs : ℝ)", "ℝ", host(r.pvalue, {"tau_obs": "tauObs"})
+            "pValue", "b", "(a : Fin b → ℝ) (tauObs : ℝ)", "ℝ", host(r.pvalue, {"tau_obs": "tauObs", "a": "a i"})
         ),
     ]
 
@@ -107,7 +112,10 @@ def export():
                 )
         traces[",".join(map(str, shape))] = data
     host_hashes = {name: sha256(body.encode()).hexdigest() for name, body in r.host_code.items()}
+    live = check_public(r.kernels, definitions, refs)
+    print(f"Checked {len(live)} distinct public dispatch signatures and graphs.")
     manifest = {
+        "public": live,
         "host": host_hashes,
         "jax": jax.__version__,
         "jaxlib": jaxlib.__version__,
@@ -138,5 +146,7 @@ namespace FastRR.Jax
 
 
 export()
+mutate_public()
 mutate(r.kernels)
+check_observations(r.kernels)
 observe(r.kernels, r.write_files)

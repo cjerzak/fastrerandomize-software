@@ -121,7 +121,7 @@ fast_distance <- function(
                             msg = "length(weights) must equal ncol(A).")
     assertthat::assert_that(is.numeric(weights) && all(is.finite(weights)) && all(weights >= 0),
                             msg = "weights must be finite and nonnegative.")
-    w_jax <- jnp$array(as.numeric(weights), dtype = jnp$float32)
+    w_jax <- jnp$reshape(jnp$array(as.numeric(weights), dtype = jnp$float32), -1L)
   }
   
   # Euclidean-type and Mahalanobis distances: squared Euclidean distances of

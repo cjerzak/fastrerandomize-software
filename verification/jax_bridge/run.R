@@ -5,7 +5,7 @@ options(error = function() {print(py_last_error()); quit(status = 1)})
 python <- Sys.getenv("RETICULATE_PYTHON")
 stopifnot(nzchar(python))
 use_python(python, required = TRUE)
-for (file in c("HelperFxns", "InitializeJAX", "RandomizationTest", "S3Constructors",
+for (file in c("HelperFxns", "Refinement", "ExactBalance", "BaseRFxns", "InitializeJAX", "RandomizationTest", "S3Constructors",
                "GenerateRandomizations_Exact", "GenerateRandomizations_MonteCarlo", "Dist")) {
   source(file.path("../fastrerandomize/R", paste0("FRR_", file, ".R")))
 }
@@ -27,11 +27,17 @@ kernels$CounterScore <- fastrr_env$MCScorers$batch
 kernels$BatchScore <- fastrr_env$MCScorers$batch_from_keys
 kernels$FusedScore <- fastrr_env$MCScorers$all
 py$kernels <- kernels
+source("jax_bridge/capture.R")
 
 # Detect changes around the extracted subexpressions, including preprocessing,
-# the branches that select a kernel, and the double-precision tie recheck.
+# the branches that select a kernel, and the exact rational fallback.
 host <- mget(c(".prepare_X", ".balance_design", ".psd_inv_sqrt", ".psd_factor",
-               ".fi_components", ".dim64", ".fi_search_gain", ".fi_accepted_range",
+               "initialize_jax", ".mc_scorers", ".fi_components", ".fi_slope",
+               ".inference_data", ".inference_p", ".exact_rows", ".exact_counts",
+               ".candidate_rows", ".refine_rows", ".rank_window", ".rational_kth",
+               ".contrast_q", ".tail_hits", ".as_double", ".crossing", ".fiducial",
+               ".exact_selection", ".balance_radius", ".balance_q",
+               ".base_inference", "randomization_test_R", "find_fiducial_interval_R",
                "generate_randomizations_exact", "generate_randomizations_mc",
                "randomization_test", "fast_distance"))
 py$host_code <- lapply(host, function(f) {
@@ -44,6 +50,7 @@ syntax_tree <- function(x) {
   if (is.name(x)) return(as.character(x))
   if (is.numeric(x) && length(x) == 1L) return(as.character(x))
   stopifnot(is.call(x))
+  if (identical(x, quote(gmp::as.bigq(n1)))) return("n1")
   op <- as.character(x[[1]])
   if (op == "[") {
     stopifnot(length(x) == 4L, identical(x[[2]], quote(G)),
@@ -63,22 +70,12 @@ bindings <- lapply(steps[-length(steps)], function(expr) {
 py$bindings <- bindings
 py$components <- lapply(unname(as.list(answer)[-1L]), syntax_tree)
 
-# Extract the actual affine evaluation and the two-sided tail comparison.
-assigned <- function(expr, target) {
-  if (!is.call(expr)) return(list())
-  if (identical(expr[[1]], quote(`<-`)) && identical(expr[[2]], as.name(target)))
-    return(list(expr[[3]]))
-  unlist(lapply(as.list(expr)[-1L], function(arg) {
-    if (!missing(arg)) assigned(arg, target)
-  }), recursive = FALSE)
-}
-one_assignment <- function(target) {
-  values <- assigned(body(randomization_test), target)
-  stopifnot(length(values) == 1L)
-  syntax_tree(values[[1]])
-}
-py$evaluate <- one_assignment("stat_vec_at_tau_pseudo")
-py$pvalue <- one_assignment("p_value")
+# Lift the comparison used by both the screened and the rational rows.
+# Its aggregation is the final expression of the production p-value helper.
+stopifnot(identical(tail(as.list(body(.inference_p)), 1)[[1]], quote(mean(hits))))
+py$slope <- syntax_tree(body(.fi_slope))
+py$crossing <- syntax_tree(body(.crossing))
+py$contrast <- syntax_tree(body(.contrast_q)[[2L]])
+py$pvalue <- syntax_tree(substitute(mean(expr), list(expr = body(.tail_hits))))
 py$write_files <- "--write" %in% commandArgs(trailingOnly = TRUE)
 py_run_file("jax_bridge/export.py", prepend_path = TRUE)
-source("jax_bridge/test_host.R")
