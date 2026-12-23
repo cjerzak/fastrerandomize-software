@@ -231,8 +231,8 @@ summary.fastrerandomize_test <- function(object, ...) {
 #' @method plot fastrerandomize_test
 #' @export
 plot.fastrerandomize_test <- function(x, ...) {
-  if (is.null(x$FI)) {
-    message("No fiducial interval to plot, only a single observed effect.")
+  if (is.null(x$FI) || !all(is.finite(x$FI))) {
+    message("No finite fiducial interval to plot, showing the observed effect.")
     graphics::plot(x = x$tau_obs, y = 0,
          xlab = "Effect Size", ylab = "", 
          main = "Observed Effect (No FI available)",

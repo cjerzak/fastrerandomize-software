@@ -237,47 +237,6 @@ test_that("exact enumeration matches double-precision Hotelling T^2", {
   }
 })
 
-# Translation of the pre-closed-form fiducial search (500 stochastic steps,
-# then a 100-point grid), evaluated directly in double precision
-legacy_fi <- function(obsW, obsY, cand, alpha = 0.05) {
-  n0 <- sum(obsW == 0); n1 <- sum(obsW == 1)
-  dim_ <- function(y, w) sum(y * w) / n1 - sum(y * (1 - w)) / n0
-  stat <- function(w, tau) dim_(obsY - obsW * tau + w * tau, w)
-  tau_obs <- dim_(obsY, obsW)
-  bounds <- fastrerandomize:::.fi_initial_bounds(tau_obs)
-  lo <- bounds[1]; hi <- bounds[2]
-  z <- stats::qnorm(1 - alpha)
-  k <- 2 / (z * (2 * pi)^(-1/2) * exp(-z^2 / 2))
-  for (t in 1:500) {
-    w <- cand[sample(1:nrow(cand), size = 1), ]
-    s_lo <- stat(w, lo); c_lo <- k * (tau_obs - lo)
-    lo <- if (s_lo < tau_obs) lo + c_lo * (alpha / 2) / t else lo - c_lo * (1 - alpha / 2) / t
-    s_hi <- stat(w, hi); c_hi <- k * (hi - tau_obs)
-    hi <- if (s_hi > tau_obs) hi - c_hi * (alpha / 2) / t else hi + c_hi * (1 - alpha / 2) / t
-  }
-  grid <- fastrerandomize:::.fi_search_grid(c(lo, hi), tau_obs, length.out = 100L)
-  pv <- sapply(grid, function(tp) {
-    s <- apply(cand, 1, stat, tau = tp)
-    min(mean(tau_obs >= s), mean(tau_obs <= s))
-  })
-  list(FI = fastrerandomize:::.fi_accepted_range(grid, pv, alpha), step = diff(grid)[1])
-}
-
-test_that("closed-form fiducial interval matches the legacy search", {
-  set.seed(306)
-  n <- 40
-  cand <- t(replicate(400, sample(rep(c(1, 0), each = n / 2))))
-  obsW <- sample(rep(c(1, 0), each = n / 2))
-  obsY <- rnorm(n) + 1.5 * obsW
-
-  set.seed(99)
-  res <- fastrerandomize::randomization_test(obsW = obsW, obsY = obsY,
-                                             candidate_randomizations = cand, findFI = TRUE)
-  set.seed(99)
-  ref <- legacy_fi(obsW, obsY, cand)
-  expect_true(all(abs(res$FI - ref$FI) <= 2 * ref$step))
-})
-
 test_that("p-values count exact ties like the double-precision implementation", {
   set.seed(307)
   n <- 30
@@ -346,4 +305,48 @@ test_that("GEMM-form distances match double-precision references", {
   x1 <- matrix(c(0, 1, 3), ncol = 1)
   expect_equal(fastrerandomize::fast_distance(x1, metric = "sqeuclidean"),
                as.matrix(stats::dist(x1))^2, ignore_attr = TRUE, tolerance = 1e-6)
+})
+
+test_that("p-values preserve ties across offsets, underflow and overflow", {
+  w <- c(1, 1, 0, 0)
+  cand <- rbind(w, 1 - w, c(1, 0, 1, 0))
+  for (y in list(1e15 + w / 8, w * 1e-48, w * 1e42)) {
+    result <- randomization_test(w, y, candidate_randomizations = cand)
+    expect_equal(result$p_value, 2 / 3)
+  }
+})
+
+test_that("inference rejects rounded binary values and inconsistent input copies", {
+  w <- c(1, 1, 0, 0)
+  cand <- rbind(w, 1 - w)
+  expect_error(randomization_test(w, 1:4, candidate_randomizations = cand + 1e-10 * cand),
+               "only 0 and 1")
+  invisible(fastrerandomize:::.ensure_backend("fastrerandomize_env", TRUE))
+  e <- env()
+  expect_error(randomization_test(w, 1:4, candidate_randomizations = cand,
+                                  candidate_randomizations_array = e$jnp$array(1 - cand)),
+               "must agree")
+  expect_error(randomization_test(w, 1:4, candidate_randomizations = cand,
+                                  n0_array = e$jnp$array(0L)), "group sizes")
+  expect_equal(randomization_test(w, 1:4, candidate_randomizations = cand,
+                                  candidate_randomizations_array = e$jnp$array(cand))$p_value, 1)
+})
+
+test_that("row validation rejects non-binary assignments with the right sum", {
+  invisible(fastrerandomize:::.ensure_backend("fastrerandomize_env", TRUE))
+  e <- env()
+  W <- rbind(c(2, 0, 0, 0), c(0, 1, 1, 0), c(1, 0, 0, 0))
+  bad <- e$InvalidRows(e$jnp$array(W, dtype = e$jnp$int32), 2L)
+  expect_identical(as.logical(to_r(bad)), c(TRUE, FALSE, TRUE))
+})
+
+test_that("two-sided fiducial bounds at and above alpha = 0.5", {
+  w <- c(1, 1, 0, 0)
+  for (alpha in c(0.5, 0.6, 0.999)) {
+    result <- randomization_test(w, 1:4, alpha, rbind(w, 1 - w), findFI = TRUE)
+    expect_equal(result$FI, c(-Inf, Inf))
+    expect_equal(randomization_test_R(w, 1:4, rbind(w, 1 - w), TRUE, alpha)$FI, result$FI)
+    bounded <- randomization_test(w, 1:4, alpha, rbind(1 - w, c(0, 1, 0, 1)), findFI = TRUE)
+    expect_equal(bounded$FI, c(-3, -2))
+  }
 })

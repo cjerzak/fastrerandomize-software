@@ -137,54 +137,18 @@ test_that("JAX availability helper treats NULL and errors as unavailable", {
   ))
 })
 
-test_that("fiducial helpers use symmetric bounds and alpha over two", {
-  expect_equal(fastrerandomize:::.fi_initial_bounds(-2), c(-8, 4))
-  expect_equal(fastrerandomize:::.fi_initial_bounds(0), c(-1, 1))
-  expect_equal(fastrerandomize:::.fi_step_multiplier(2), 1)
-  expect_equal(fastrerandomize:::.fi_step_multiplier(1), 0.5)
-  expect_error(fastrerandomize:::.fi_step_multiplier(0), "finite positive")
-
-  grid <- fastrerandomize:::.fi_search_grid(c(2, -2), tau_obs = 0, length.out = 5)
-  expect_equal(grid, seq(-4, 4, length.out = 5))
-
-  tau_seq <- c(1, 2)
-  tail_probs <- c(0.03, 0.06)
-  expect_equal(
-    fastrerandomize:::.fi_accepted_range(tau_seq, tail_probs, alpha = 0.05),
-    c(1, 2)
-  )
-  expect_equal(
-    fastrerandomize:::.fi_accepted_range(tau_seq, tail_probs, alpha = 0.10),
-    c(2, 2)
-  )
-  expect_no_warning(
-    empty <- fastrerandomize:::.fi_accepted_range(tau_seq, c(0, 0), alpha = 0.05)
-  )
-  expect_equal(empty, c(NA_real_, NA_real_))
-})
-
-test_that("base-R fiducial search handles negative effects and c_initial", {
-  combinations <- t(combn(8, 4))
-  allW <- matrix(0, nrow = nrow(combinations), ncol = 8)
-  for (i in seq_len(nrow(combinations))) allW[i, combinations[i, ]] <- 1
-  obsW <- allW[1, ]
-
-  set.seed(100)
-  obsY <- rnorm(8, sd = 0.5) - 2 * obsW
-  tau_obs <- diff_in_means_R(obsY, obsW)
-
-  set.seed(11)
-  interval_small_step <- find_fiducial_interval_R(
-    obsW, obsY, allW, tau_obs, c_initial = 1, n_search_attempts = 100
-  )
-  set.seed(11)
-  interval_large_step <- find_fiducial_interval_R(
-    obsW, obsY, allW, tau_obs, c_initial = 4, n_search_attempts = 100
-  )
-
-  expect_true(all(is.finite(interval_small_step)))
-  expect_lte(interval_small_step[1], interval_small_step[2])
-  expect_false(isTRUE(all.equal(interval_small_step, interval_large_step)))
+test_that("fiducial ranks use strict tail cutoffs and retain multiplicity", {
+  w <- c(1, 0)
+  for (M in 39:41) {
+    W <- rbind(w, matrix(rep(1 - w, M - 1), ncol = 2, byrow = TRUE))
+    expected <- if (M < 40) c(-Inf, Inf) else c(-1, -1)
+    expect_equal(find_fiducial_interval_R(w, 1:2, W, -1), expected)
+  }
+  expect_error(find_fiducial_interval_R(w, 1:2, W, -1, c_initial = 2), "unused")
+  expect_error(find_fiducial_interval_R(w, 1:2, W, -1, n_search_attempts = 1), "unused")
+  expect_error(randomization_test(w, 1:2, .05, W, NULL, NULL, NULL, TRUE, 2), "obsolete")
+  expect_equal(find_fiducial_interval_R(w, 1:2, diag(2), 0), c(-0.5, Inf))
+  expect_equal(find_fiducial_interval_R(w, 1:2, matrix(w, 1), 0), c(NA_real_, NA_real_))
 })
 
 test_that("JAX seeds use the full R integer-compatible range", {
@@ -337,8 +301,8 @@ test_that("closed-form fiducial statistic matches direct construction", {
   }
   expect_equal(fi$r, rowSums(cand))
   # The complement (18 treated) gives the exactly negated statistic
-  expect_identical(fastrerandomize:::.dim64(Y, 1 - obsW, 12, 18),
-                   -fastrerandomize:::.dim64(Y, obsW, 18, 12))
+  expect_identical(diff_in_means_R(Y, 1 - obsW),
+                   -diff_in_means_R(Y, obsW))
 })
 
 test_that("row-count invariant and batch sizing helpers behave", {
@@ -368,4 +332,54 @@ test_that("JAX availability check is cached per conda environment", {
     expect_null(fastrerandomize::check_jax_availability("other_env")),
     "conda environment is not available"
   )
+})
+
+test_that("inversion agrees with direct imputation at all small-design crossings", {
+  # Each effect is an integer outcome difference divided by a swap count.
+  # Evaluate both tails by actually changing the outcomes, using integer
+  # scaled effects so equality at the boundary is exact.
+  for (n in 3:6) for (t in seq_len(n - 1)) {
+    W <- t(utils::combn(n, t, function(i) as.numeric(seq_len(n) %in% i)))
+    y <- (seq_len(n)^2 + n) %% 7
+    for (i in seq_len(nrow(W))) {
+      w <- W[i, ]
+      numerator <- as.vector((n * W - t) %*% y)
+      obs <- numerator[i]
+      expect_equal(randomization_test_R(w, y, W)$p_value, mean(abs(numerator) >= abs(obs)))
+      # 6 is divisible by every possible positive swap count for n <= 6.
+      grid <- -36:36
+      accepted <- vapply(grid, function(z) {
+        imputed <- matrix(6 * y - w * z, nrow(W), n, byrow = TRUE) + W * z
+        values <- rowSums((n * W - t) * imputed)
+        min(mean(values >= 6 * obs), mean(values <= 6 * obs)) > 0.4
+      }, logical(1))
+      expect_equal(randomization_test_R(w, y, W, TRUE, 0.8)$FI, range(grid[accepted]) / 6)
+    }
+  }
+})
+
+test_that("nearby binary64 values and exact fractions remain distinct", {
+  W <- diag(4)
+  y <- c(1, -1, 2^-54, 0)
+  # A tiny positive overall mean makes the negative extreme strictly larger.
+  expect_identical(randomization_test_R(W[2, ], y, W)$p_value, 1/4)
+  expect_identical(randomization_test_R(W[1, ], y, W)$p_value, 2/4)
+  x <- gmp::as.bigq(1) + gmp::as.bigq(c(2, 0, 1)) * gmp::as.bigq(2^-80)
+  expect_true(fastrerandomize:::.rational_kth(x, 2) == x[3])
+  expect_error(randomization_test_R(W[1, ], y, rbind(W, rep(0, 4))), "treated and control")
+})
+
+test_that("rational output conversion rounds subnormals and halfway values", {
+  u <- 2^-1074
+  w <- c(1, 0, 0, 0)
+  expect_identical(diff_in_means_R(c(0, 0, -u, -u), w), u)
+  q <- gmp::as.bigq
+  halfway <- q(1) + q(c(1, 3)) * q(2^-53)
+  expect_identical(fastrerandomize:::.as_double(halfway), c(1, 1 + 2^-51))
+  expect_identical(fastrerandomize:::.as_double(q(c(-1, 3)) * q(u) / 2), c(0, 2*u))
+})
+
+test_that("a fixed assignment survives effects much larger than the outcomes", {
+  w <- c(1, 0)
+  expect_equal(compute_diff_at_tau_for_oneW_R(w, c(1, 0), w, 2^54), 1)
 })

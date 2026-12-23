@@ -1,0 +1,2343 @@
+{
+  "public": [
+    {
+      "kernel": "BatchScore",
+      "dimensions": [
+        8,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, [*], *, *, *, *, *))",
+        [
+          [
+            [
+              8,
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              8
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              8
+            ],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "e237b875073fe7d93467f5b6a325be76ec72b79c0dd165d21f4fed973df7a27d"
+    },
+    {
+      "kernel": "CandidateMoments",
+      "dimensions": [
+        15,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              15,
+              6
+            ],
+            "uint16",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15,
+              3
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "0f2dc1464d1b6b4acdaf6737f89ba9d7982ac51f2458c8c35034bd2bffc6c40a"
+    },
+    {
+      "kernel": "CandidateMoments",
+      "dimensions": [
+        16,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              16,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              16,
+              3
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "ceb621e886437e41a4e43447ca6b31d0c2bb6a70fadc90019b0c9642ed8a4f80"
+    },
+    {
+      "kernel": "CandidateMoments",
+      "dimensions": [
+        3,
+        4,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              3,
+              4
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              4
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              4
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              3,
+              3
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "5a20a546aa1a0f3d975798821454a8657c632e1df1740a2d0f3fb684ef6fe698"
+    },
+    {
+      "kernel": "CounterKeysJit",
+      "dimensions": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              1
+            ],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              1,
+              2
+            ],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "graph": "5edb9c91ac722d5e7883f8a48a17f7c8c5c5baf5b4352a72af1e77ea132eb92f"
+    },
+    {
+      "kernel": "CounterKeysJit",
+      "dimensions": [
+        5,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              5
+            ],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              5,
+              2
+            ],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "graph": "af118c702fb1236ee37e8e0ddd7ecb57f43525b6eb9ba1443300aae2c1e46507"
+    },
+    {
+      "kernel": "CounterKeysJit",
+      "dimensions": [
+        8,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              8
+            ],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              8,
+              2
+            ],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "graph": "948ba58a8cc51cb3910c7e322044c4aa9d17974eaeca22e614f2d1b8ae5b70f6"
+    },
+    {
+      "kernel": "CounterScore",
+      "dimensions": [
+        5,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, [*], *, *, *, *, *))",
+        [
+          [
+            [
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              5
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              5
+            ],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "11cfefe91c7c93565029758e3f300b798ba8120c0456f73f6e67ffa50ed913e7"
+    },
+    {
+      "kernel": "FusedScore",
+      "dimensions": [
+        8,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, [*], *, *, *, *, *))",
+        [
+          [
+            [
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              8
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              4
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "uint32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *, *])",
+        [
+          [
+            [
+              32
+            ],
+            "int32",
+            false
+          ],
+          [
+            [
+              32
+            ],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "b26f9d1b6428a326ce1bce17747c5386589a9a3ad2c4e6ca3e09da14cbafd7ff"
+    },
+    {
+      "kernel": "InsertOnesVectorized",
+      "dimensions": [
+        15,
+        6,
+        1,
+        2
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              2,
+              15
+            ],
+            "int32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15,
+              6
+            ],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "23fe01aee0264b6b79f8e018db83b14e59f36f1cac60b554bf968c0c9a11068f"
+    },
+    {
+      "kernel": "InvalidRows",
+      "dimensions": [
+        15,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              15,
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15
+            ],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "graph": "cf8ae2dee079f26d80ad808d213b342e6a453a4922c12df163dc0debd377e39b"
+    },
+    {
+      "kernel": "IsBinary",
+      "dimensions": [
+        15,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*,))",
+        [
+          [
+            [
+              15,
+              6
+            ],
+            "uint16",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "graph": "b14c5e798f17cd158120cefeae4e611e4ceadc603f4b83254fededc29b15ecba"
+    },
+    {
+      "kernel": "IsBinary",
+      "dimensions": [
+        16,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*,))",
+        [
+          [
+            [
+              16,
+              6
+            ],
+            "int8",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "graph": "1a50cc2e4e908ca95798c5dc66d77733d52283ec19a787addea43bbdaa80a57e"
+    },
+    {
+      "kernel": "IsBinary",
+      "dimensions": [
+        3,
+        4,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*,))",
+        [
+          [
+            [
+              3,
+              4
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "graph": "04d78df4d576a1927c92541b3700d25b194aeac49ee2395df4763dd006e2bf99"
+    },
+    {
+      "kernel": "MCRegenerate",
+      "dimensions": [
+        1,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              1,
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              1,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "ea2b97342b6e6d951c9ebe5b356c81b8558cdc421189405a43a3646f270760a2"
+    },
+    {
+      "kernel": "MCRegenerate",
+      "dimensions": [
+        5,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              5,
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              5,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "897f89bd4e5262525952188c8a530abe153e4c51df639c90ea302946ee50d426"
+    },
+    {
+      "kernel": "MCRegenerate",
+      "dimensions": [
+        8,
+        6,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              8,
+              2
+            ],
+            "uint32",
+            false
+          ],
+          [
+            [
+              6
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              8,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "int32",
+            false
+          ]
+        ]
+      ],
+      "graph": "da42feba23de87f74988989ebbed4b608bdd65aa307e65fefba3a30f120bb1ce"
+    },
+    {
+      "kernel": "PairwiseChebyshev",
+      "dimensions": [
+        6,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              6,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "5429855ac051c1c8b8c9af447a8f8d17b4d7f4b2c7dd78b801187a37539a693f"
+    },
+    {
+      "kernel": "PairwiseCosine",
+      "dimensions": [
+        6,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              6,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "ee8d65a5c1907e6c6bb40f4fc0a96b8e08edd35ef83f2f3b33fdd3a5f3ade0df"
+    },
+    {
+      "kernel": "PairwiseMahalanobisFull",
+      "dimensions": [
+        6,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              2,
+              2
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              6,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "fa63812f5393b7b2651ecc9f83ee07180cea7bc5d0262c286a31b637cb8ec54b"
+    },
+    {
+      "kernel": "PairwiseManhattan",
+      "dimensions": [
+        6,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              6,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "faed951424baa6275db112ec15dca29f5e9ccbc5d634946efd1514709d2c8ff7"
+    },
+    {
+      "kernel": "PairwiseMinkowski",
+      "dimensions": [
+        6,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              6,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "8151a1c92655cdd8b7b09d56281f05c6bb4d3080c06d4bd2656fc52d8f7a76e0"
+    },
+    {
+      "kernel": "PairwiseSqEuclidGemm",
+      "dimensions": [
+        2,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              2,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              2
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              2,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "e340d248add9a639de5b9d6c0e4376f4792c5e073168353a5d4bf078f4f37735"
+    },
+    {
+      "kernel": "PairwiseSqEuclidGemm",
+      "dimensions": [
+        4,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              4,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              4
+            ],
+            "int32",
+            false
+          ],
+          [
+            [],
+            "bool",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              4,
+              6
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "03ea66c8d463b0c861d670fa52c79485e51d0181afd58890a8ead62f929cd5b9"
+    },
+    {
+      "kernel": "PairwiseWeightedMinkowski",
+      "dimensions": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              1,
+              1
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              1
+            ],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              1,
+              2
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "5c9fa3da788bcf2dddebd36e4e6e78c18ceb34c28cddbb1cd5fdba19abfa21f6"
+    },
+    {
+      "kernel": "SortBalance",
+      "dimensions": [
+        32,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*,))",
+        [
+          [
+            [
+              32
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              32
+            ],
+            "int32",
+            false
+          ],
+          [
+            [
+              32
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "fa4d1029ddec4d0c0310e4448bf15e929530c7641807615d1f9b3b908ce0cd43"
+    },
+    {
+      "kernel": "SortBalance",
+      "dimensions": [
+        35,
+        2,
+        1,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*,))",
+        [
+          [
+            [
+              35
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef([*, *])",
+        [
+          [
+            [
+              35
+            ],
+            "int32",
+            false
+          ],
+          [
+            [
+              35
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "36dad020d0b2467c233fba63bc17d9d955ff0d285cf646c9b9a93e5f66283750"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        1,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              1,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              1
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "2b720ea9c09a6c37ee89343dbd8abc272ab06e6f90940e2e1b7698d0d342bff5"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        15,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              15,
+              6
+            ],
+            "uint16",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "0d1b64ffc4db41343906c005238e46f7e155c8f476672340624f20820b9b083a"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        5,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              5,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              5
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "e6b151c8438d8fd3e992de0cae4cc9d9a7b4f28c11ea1afd1eba440714b4a771"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        8,
+        6,
+        2,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              2
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              8,
+              6
+            ],
+            "int8",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              8
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "b496c9f18ba105dba5c4653e144cd916e0a4c26f949a2358110b586b960e3d48"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        15,
+        6,
+        64,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              64
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              15,
+              6
+            ],
+            "uint16",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "19ae565970df5cd18665e295a525403052f58a15ae824dbbe96343d7b9aba631"
+    },
+    {
+      "kernel": "WhitenedT2Jit",
+      "dimensions": [
+        15,
+        6,
+        65,
+        1
+      ],
+      "inputs": [
+        "PyTreeDef((*, *, *, *))",
+        [
+          [
+            [
+              6,
+              65
+            ],
+            "float32",
+            false
+          ],
+          [
+            [
+              15,
+              6
+            ],
+            "uint16",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ],
+          [
+            [],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "outputs": [
+        "PyTreeDef(*)",
+        [
+          [
+            [
+              15
+            ],
+            "float32",
+            false
+          ]
+        ]
+      ],
+      "graph": "f2cc7e280710f57c1ff4b961efe53b60ef9e70c762c5a7f72943d4e56f2f0469"
+    }
+  ],
+  "host": {
+    ".prepare_X": "0c4a4c1828121d11d37ec1aac64faabf1b6b6e18686ccbf2ccb2465d009e80a4",
+    ".balance_design": "cb8a58c4db31447c42b3ac3b934663af137f1df86e1a1f3757b90badb582a478",
+    ".psd_inv_sqrt": "3a153afd84b5cbd249f80228244d55bc68ef0ad4a87935ec3f9b80fabe7f72f8",
+    ".psd_factor": "b38fb8a2629d2c6e7ca02cf11b7f1326ab9e7df61884d41112028b4e92cc6101",
+    "initialize_jax": "bd5422aa1604b3709b25d29bddc802a50562ba62d18c59641402418df414c2fa",
+    ".mc_scorers": "2fc429e289362a72241d17717151ec4ff07748f49d20e2b284de83d715a7bb34",
+    ".fi_components": "1d52c7cf420afa3a9e4da10faab5d69bf2703c4a31173a1ca5f78aa41bbe153b",
+    ".fi_slope": "cddb819a016a4eb91e890a2aff662f6fc0fdff0592c7fb2934aa61a2ddc20f9b",
+    ".inference_data": "8a5a2a24372dd53f8046c29c2ca15f9030b0bb058f5cc4c69c37234220013e32",
+    ".inference_p": "4e1bfd99da45db4a863453e2bf362177a01df9f49cdf0a200ad58d2044d75d41",
+    ".exact_rows": "4c101510f2260501c31fbd1393d7c02f3957753e0f65074d1c98716eb283b429",
+    ".exact_counts": "37f80294763f2bcd8d2680eae66930fbb4c587c1ff8a6106f6b594b27bdcb5be",
+    ".candidate_rows": "87e53b3d98a3bdb0f89338e9abcd4115e630b46e5671ff115b59de4ca777e4de",
+    ".refine_rows": "82e6edfb4886543220f11cb36a9c8f41cdb186dcb5c32b254e35328fec06935a",
+    ".rank_window": "89782048a9de60a080ccbd9ee4e8f6b886f0536dfaf926e217f661fb83e26323",
+    ".rational_kth": "501055cfaef89f450934277ae6732c0ccfc34c4c21ad5c005d9d72e52f7137ce",
+    ".probability_rank": "1409080aa518658e5327af38476bbb9f80f2ad815c8a69484a138c00883b8de2",
+    ".contrast_q": "880b2dabc9205d96a0f7b751264a4d896b95d78694252591e4939c781b50dcca",
+    ".tail_hits": "edab789d9e6214be050776a678bde3ef6c48dd4fa69c48110c58255bf078d56b",
+    ".as_double": "9a42637278298986bad3e473562011449b492da7e4a49e2d2b00cbdca32a97e3",
+    ".crossing": "adca1f0264204d57456cdfe610d10afc54795e1098cb8d026580f4045526574e",
+    ".fiducial": "41aabf49bbfc1439846eca4ecf106a122ab41e98453ea50dabf9f6f99324dc47",
+    ".exact_selection": "579424a725d4a143f30c3cc7fb10f1448df7873cf2a5b9d7a38c94d39c365c52",
+    ".balance_radius": "61fea17b04e85c0d18058d72dc5af9e4066746d3da3c841bf1405d1bae0f4371",
+    ".balance_q": "893651bfc28a00ddfbeb2178c067499888709cd15f0285f3324925ac6df4f67c",
+    "diff_in_means_R": "0c01d716055c94c59233cc1608fbc05cc8ff5ded72dccd565392cc95cb081e7e",
+    "compute_diff_at_tau_for_oneW_R": "1d2f80e33404736020e2e1049b67f915ed342910e630baeb66349b3f95b1427c",
+    ".base_inference": "9f73f246cf43eccb74fc8efad8c5b2bcae3b5150fcbfcbad5e18edd1d4dd1322",
+    "randomization_test_R": "a151a927c74df1aca546d9694621ed50728a2a60d9883d89ae34509f5047247d",
+    "find_fiducial_interval_R": "fd168b2f80b9da1b9a1d28924d1c6b8b9b0de94c06ddf5ac9cc7622c1451a169",
+    "generate_randomizations_exact": "662dfaa83d93c90a79dcbca891d75f8a11868493e82b0664ee9197cad8707558",
+    "generate_randomizations_mc": "1281582864e784d76c25b8ed39742d769327c2a69effd3da9bed074dd78283a1",
+    "randomization_test": "ea4cbb32b32b8a94de9add5ff1b50e545a32dabe89611a21417e29ef7fb24d23",
+    "fast_distance": "17493a92a87140b96b4f8a6b49dd5e9804a073df1d0465d4c54c6d1723668873"
+  },
+  "jax": "0.11.2",
+  "jaxlib": "0.11.2",
+  "numpy": "2.5.3",
+  "x64": false,
+  "traces": {
+    "3,7,4,2": {
+      "InsertOnesVectorized": [
+        "a516965f338fd60244191f685f28c9158de00921ebe0fb254b255622a2bdea88"
+      ],
+      "InvalidRows": [
+        "789c44206ccd3f9e45798f18050340fc8cb8cbe7bcadb762f3983a3d296e5683"
+      ],
+      "WhitenedT2Jit": [
+        "0092286e0341917c0b54a0d14cf3768b7d625d0550d85dbfd846147c75d86e00",
+        "dd91b54df9106b0a32e273c777c4d60e48bd81ce36fcf1ee8c6537e4716573df",
+        "914c2d9bb888b2d8ebe0daf152f2bc100c64cc74ecbb72833ae8fd58fd9a9d4b",
+        "8b36ed109fff6e536087a73a5978b8ca1a2f08e9ddc9518f3b386c4d8d7e5bc2"
+      ],
+      "CandidateMoments": [
+        "9c9c7a6af12a8543333655edcd826dc3dee82475abb51c6700a322231448bae7",
+        "d00c0fb52f6bffc40ff3fb86abdc0b51dd03310fce6fe09315631ff6d15e75d9",
+        "aa1f54857bddeba33a9246f110e1bd670a905b3110acab6b44eb755f4822a4bc",
+        "9aeefa2ad936c9a9f415df945d89f363721afca973b1945696092d8fe47663d8"
+      ],
+      "IsBinary": [
+        "6590ee496f9dc82d4a04cca1958aee2645994800aaae814cb047d2b624bc8045",
+        "77e8719adf55b56294c2f2dca7cc420d1ae24b2a987db0a4a4589dd9beb14580",
+        "4b90b36dedb1d34a4df71bcf2eb4b280256e0e68224fe4448d631f16b138d40a",
+        "984c41e162b4a48522f84d120e255849f9a6dc63a56c0582205da4e4669b7019"
+      ],
+      "W_VectorizedFastDiffInMeans": [
+        "3624bd435d1e6a7e83beabf787248daff4fa2f245d092b63085fb919c24bd064"
+      ],
+      "PairwiseSqEuclidGemm": [
+        "5fadd58c183ac3b2143d2f0b387af25988e90ed2ece16a99ecb1f62fa8527e98"
+      ],
+      "PairwiseSqEuclidean": [
+        "bd32f6a0b9f7f739f0b9aef887bd42aa5ec4a59cc2f85eafcf42e1aa34bed951"
+      ],
+      "PairwiseEuclidean": [
+        "474b8fa0f747caaf774a2ac1c07914f38d86df3294a6f1f9df9edb5a50322a9d"
+      ],
+      "PairwiseManhattan": [
+        "4df18a58b8efea73cfea3d533816cd70406dac8421d16baa59eb9711bf64734d"
+      ],
+      "PairwiseChebyshev": [
+        "834c950bb1c4f586f71df462cd876ceca94d2c260411d8485f14dd2d83003122"
+      ],
+      "PairwiseCosine": [
+        "6aa713aa4d228a073053b9922fe342dd8a23eed0e78676ab049fbaaaeef4f74f"
+      ],
+      "PairwiseMinkowski": [
+        "40f3e9ff58f62220bd63784a561ed214f3138cc982c112478a2c3506d99fb883"
+      ],
+      "PairwiseWeightedMinkowski": [
+        "2f958541650de479304da8c7d9c347f9f2d22fe081df2c141d5a7c6bee2baddc"
+      ],
+      "PairwiseMahalanobisFull": [
+        "fcc2ca0c815e4bc251866a1e2090ce607d38390fb7586bf8ba779a84023a2a76"
+      ],
+      "PairwiseMahalanobisDiag": [
+        "f4a310492cb9308cee714400e52a86c7685f4fee2dcbdadff05cfde5e49684ff"
+      ],
+      "SortBalance": [
+        "a7a6b492aee9072ef6fa52d77c9491b51f99f04a830996058cf3d9a74dd75050"
+      ],
+      "CounterKeysJit": [
+        "c11cb3509870c1ef0a1dfad1c9f8d6ae1766cb2062ebe3682afcbeda173b3848"
+      ],
+      "MCRegenerate": [
+        "bcb43591c33738a16bdde7430a4d9e8f653792f1d4c69a0fa829198c5a8d04c7"
+      ],
+      "BatchScore": [
+        "17c23399f6a2735734190cd22e31f53191d4bdf27b0da23326d172c6631414c5"
+      ],
+      "CounterScore": [
+        "4ced9de7a1cb6fcedb8ddb796b0ed26cf66de745e2ab7a107e4db2e05dc72f39"
+      ],
+      "FusedScore": [
+        "a003acf6c9afb9626e6e3dc59c7530d9c1193e02e0446ebdf7098119c2ee2194"
+      ]
+    },
+    "2,5,67,3": {
+      "InsertOnesVectorized": [
+        "5ca61addc1002223e441a93f0ee1412ca81ff8fab79c4a2219f356ca5e59255a"
+      ],
+      "InvalidRows": [
+        "e89168e5ed75ea8d19e9720e21bc0dc0c0318320b3f43a7172edf9f6a221a7a7"
+      ],
+      "WhitenedT2Jit": [
+        "56e019b272caf970387b8f6f69da33f9f1dd9dd08bfcb622ce7a77154d152292",
+        "92efec5331651014fb5beca303c807bd49aeceebffa4ec3f86d23ede6e3d6eaf",
+        "f22e55532b12cde9eab6d8b6bb013e61601b7b83541c1577a999775c66a923f4",
+        "7d484f5b98eb5ee15649b76abe17551fbdfce29ef4d61d835c3a08b66f73b55a"
+      ],
+      "CandidateMoments": [
+        "d9655af51a46eb4f9f44cea0f454a7b5080eb2dbececa220cac72c40ef9bbe29",
+        "5ce850c556df5951d41d0d81184714d46875361f326feec6b34591516150910a",
+        "40c589efff65eca65d0b8f20fbe5e3008fff5bbf6aea49c4909963c6a2622b6a",
+        "26f3d2fe1214798fe755155aa99e1a9500e44d9ba7c7fbc4064681f42aa79696"
+      ],
+      "IsBinary": [
+        "834f5119b5257a9b157a8218b35627112a06063916e5652ccc305c3f0ceb697c",
+        "75d79135bbba3f76c6b7600f6412f2bf7b82af9f00081af96ba0a4df9c02a79c",
+        "07b8c57267504712ff22ceb6989bf82fba8f4ef83ff1cd650bd73e300204a905",
+        "6b14263145a5f6ee8dab3e8fd509ff766667d15c3ad309ed3034c8e7cc3a5509"
+      ],
+      "W_VectorizedFastDiffInMeans": [
+        "893044770c2671d4e958542e7ffafb162ada53849286d313d193e254ecb46a09"
+      ],
+      "PairwiseSqEuclidGemm": [
+        "92a420a146dd2209a87576777f48044cae1086f0cd2fe6f6d2a9237de5271184"
+      ],
+      "PairwiseSqEuclidean": [
+        "92787db8b5b2df8a24330d9360d100bf43a3381bdbcdc2ddb8070cc932fb70ec"
+      ],
+      "PairwiseEuclidean": [
+        "7a2b66f976290ea219bd8c873d624eb5ff2c7c10306ef8295ddeec79df5c787c"
+      ],
+      "PairwiseManhattan": [
+        "ebe9d394b6ddbeb06fe881d220fb443e5e0440815b7673e506b532336cfae37e"
+      ],
+      "PairwiseChebyshev": [
+        "d3a997acd70e3bbab3f2e2e8ac387664c80787950df28e25cd0fef8412b0c5ad"
+      ],
+      "PairwiseCosine": [
+        "4ce40b6a39196e261faf79d95b120703ccd1acd3cfad6b1b2fe02d151946c707"
+      ],
+      "PairwiseMinkowski": [
+        "8bf2e8e82315b5feed31fce1d0819de573a2d529856664eb2d1bd4f7807abe0c"
+      ],
+      "PairwiseWeightedMinkowski": [
+        "568bbaaaf5b287bceb2b51babd2a712fa415f4c37a8480a12faa0de5601dd85f"
+      ],
+      "PairwiseMahalanobisFull": [
+        "94864969603124042a990386252dccc98c99861357778d78c8458dae23da0249"
+      ],
+      "PairwiseMahalanobisDiag": [
+        "9af89d11698288d6800a26bab2a78e519568fdec022095fffd86d347665d41e6"
+      ],
+      "SortBalance": [
+        "f71ade6cd59f5c7473bd2cf7cc54a87861e4076a71046ef13cf5b4a33f647e14"
+      ],
+      "CounterKeysJit": [
+        "76b7d68c172137d803d419ef8da58e6909577510880033b693f58a7b2f37d068"
+      ],
+      "MCRegenerate": [
+        "a2bdc24c6f312c6d53fd3bd2088935cd83727f1fcaee1ca4e344f3d4d3550bce"
+      ],
+      "BatchScore": [
+        "9231740f0ae80d589297f8494f8b9ecb32f2f4fd45c986be11c135ddad866f1c"
+      ],
+      "CounterScore": [
+        "18aa2fb5bea3164c4ef4b686f84fa9d0bdacdb1e30381edea28bd35fff9f5790"
+      ],
+      "FusedScore": [
+        "e1104898cc6d57cdab106e55d0319ceb2fa0e47027b504e25f14087f553670e7"
+      ]
+    },
+    "1,2,1,1": {
+      "InsertOnesVectorized": [
+        "4493717ccd66995de444eff1ede8eb008a3723d2d81c392adf449cf4fb20b46a"
+      ],
+      "InvalidRows": [
+        "92521f266eb179a829f08399f383c2178903e68de170cba20934d9ce77947a5d"
+      ],
+      "WhitenedT2Jit": [
+        "b1a55a9abe2229c7056f33447bfc8f9c50a86a446fae9b112ef897d8a458e030",
+        "d6ecb00f5a2fa6ca82e9daef4cc984b96a6d0d5a031eedf4e60954fda86c8d3c",
+        "4527c2a503dda07d87467425b315a835c517e50de435d0fbc4d5d54fa44773bc",
+        "c5fe7d7bdcb5c5bef1267f5eb32e3e01b1a83ebc6fcd62d849b9431fcbe8079a"
+      ],
+      "CandidateMoments": [
+        "3851017265a8126df125930ad86d5a23b74690d08e81089429f35988fa18bc6d",
+        "506936c5ea459424c5dfaa6e20ad9477d97c99210c85595367992bce73da0e5a",
+        "6b0f4d281f4c2f4959dafca34385d11a1111a20472a2892b14d48afc8b8fa801",
+        "f3253bb468f93493fc1f1fbe07e6b6e612995a2a3b597e418b7ee502f9f3d9d7"
+      ],
+      "IsBinary": [
+        "5cc3ca65f97a20a2dc4d7387f9b4f8712f8c957c52179a1e878591479ebc3e83",
+        "76025c2666077462cdccd4b996c1a3db34929ff65c54d40394fd1fe16c8409a6",
+        "feaa4f9b7d882fd604c9e5113219b23a56efda6eb5c62013abf0bdc489f8ef0d",
+        "655cc7207e19f61789dfcb84a193e7671f4f25c68ac7d777022dc2c36dd7f904"
+      ],
+      "W_VectorizedFastDiffInMeans": [
+        "52319e367c4c8c920cd7e6034de3d3e0cd4284abd099605e7bc0bbe16e19a709"
+      ],
+      "PairwiseSqEuclidGemm": [
+        "1a9c3d294decbcf587c56317614892390cf9f515d8abe21e97c598f43f888f5f"
+      ],
+      "PairwiseSqEuclidean": [
+        "afd4b3fb909ec90d13ca2daaa445265a55632ce516a0199a103e1f2e9da92545"
+      ],
+      "PairwiseEuclidean": [
+        "6c96036e4ce9a099ceeff5863a7e8b8da24af8616dfcc4dc403bcee900a0ff06"
+      ],
+      "PairwiseManhattan": [
+        "f3c8fab77aabf198fe235d57ffa3e379f1c5107020c534369173965763c5cca0"
+      ],
+      "PairwiseChebyshev": [
+        "ae72106cea5c4f464c7c6f64a0fc389de4d4e284a1aab44840c9ec3856c736cb"
+      ],
+      "PairwiseCosine": [
+        "b94ae66c0bbe238f406f9c03b389ce1dfa938fd299e2e5cac9fbf0f54424452e"
+      ],
+      "PairwiseMinkowski": [
+        "41997e985eccbc9dc5230f1ef9850b174a6762177436f068689bc7d258c92744"
+      ],
+      "PairwiseWeightedMinkowski": [
+        "5c9fa3da788bcf2dddebd36e4e6e78c18ceb34c28cddbb1cd5fdba19abfa21f6"
+      ],
+      "PairwiseMahalanobisFull": [
+        "16446dd6d22dc85a22ae1a0ca0d24fd3d46b36985dae74d61e1221cb156b3f24"
+      ],
+      "PairwiseMahalanobisDiag": [
+        "430fb0eed763e3728574bc73500934ae979f1379dcf7acff44f884e85721fa2d"
+      ],
+      "SortBalance": [
+        "d0d5609aabb0825336b45b21f432676cfd8b1a76d1c1d149d1180c57f15e7b73"
+      ],
+      "CounterKeysJit": [
+        "5edb9c91ac722d5e7883f8a48a17f7c8c5c5baf5b4352a72af1e77ea132eb92f"
+      ],
+      "MCRegenerate": [
+        "e863f2f7e6eb10e2104b62ce80b20c11326cb3c9bb8e75d08cd4511288070545"
+      ],
+      "BatchScore": [
+        "e7ee255cff6005a634f81f4d62a15a5903a35373e4da15051c426c8fead683a8"
+      ],
+      "CounterScore": [
+        "c9b989602ee8b8c3f2542a92a9ca5fbe74a51b7e07df7210085770b70431e202"
+      ],
+      "FusedScore": [
+        "daab1bf874cfc38412758c819fbcbf9b0dc62876fdd33926b8676a5c99aa8510"
+      ]
+    },
+    "4,4,4,2": {
+      "InsertOnesVectorized": [
+        "842404d3d0f0d191a3b12bff27827f7605e0637f2f569fd76bee7662ee3f96d6"
+      ],
+      "InvalidRows": [
+        "c18180cc968f113c3dfd316ef3b1ecadbbeedc70950fbe694b9bfcb914d3029c"
+      ],
+      "WhitenedT2Jit": [
+        "20ff6327614bf3cf0ba97f99fc1d12b7dad1f63615effb994100c0d3aa6f8829",
+        "abb1487743307264ce36963b937430f998841c3dc51f542dd3c8e2d7c9a5ff80",
+        "ebf43f7261430679af4d12141077b72c03686ae8b44227e3e2cd0db793b1efc4",
+        "b4d37cf340bb72d4d7153dcbe1159ad8ba39dd4bac977686b393d918ca304102"
+      ],
+      "CandidateMoments": [
+        "42cc296b0980cc32e2c0dfae57af0b2d83cae4498531d605562f3a0384d94b02",
+        "6bbd80ce7bbb673b253258c956e89326936c376a0f423e93dd6c73ea5803b976",
+        "6dd0f890b379807350a27ac8cd4e34a9e28b9e9c3f153fbf5534b42e19e581aa",
+        "dd8191fea364a9bc137b9011fa64c3bba93607f249b6efef2702895cafc52cf1"
+      ],
+      "IsBinary": [
+        "ab782ce077eec3bd6048592078efd0ccee086ab34ef7f830e1ec0d03a7ac20f7",
+        "f02f2e2f86492e640d8a34ee4c50e24309b14c699b882f81a5ada226f832b239",
+        "7e853a3083567323f69a1f561acfb4f250efb7e8469810bcc5e603d6a5493dfc",
+        "9fb5339a1f04ca7d952754ef5153cb0c781b2db6baef64d18e260308ec4ff2c0"
+      ],
+      "W_VectorizedFastDiffInMeans": [
+        "7493e68dbf280ebc36894986f349efa2b62d88a94717d31e2ec6c44b424af8c9"
+      ],
+      "PairwiseSqEuclidGemm": [
+        "8a245f7171966adb2e154113374f851f9a4ace61c48eb64202b6e1c19535e789"
+      ],
+      "PairwiseSqEuclidean": [
+        "313c3806f6904303b23b8548b15af5bf533e4a2f89571f70c650f6e38d4bd4f7"
+      ],
+      "PairwiseEuclidean": [
+        "ce337e99cfb7e7fe78fc8154e96ce9ead640cead2c6c9d15d8b2245db134a08b"
+      ],
+      "PairwiseManhattan": [
+        "d8ff503142263d8adb1c97fdd9f8a19b88a9eaf386ebeb89a77b3a740fa34606"
+      ],
+      "PairwiseChebyshev": [
+        "a0a705c15fd9dbbcc885625cf467588c4628ce26915105f6e7394d617fd2ce8d"
+      ],
+      "PairwiseCosine": [
+        "a2679d8f03f37768adddc435161cd362452906ef749acee598363441dea73f3a"
+      ],
+      "PairwiseMinkowski": [
+        "38061af876ac168fcc86d0059bd2d8a6e96501ef15da4c5450804f4ea02a13f9"
+      ],
+      "PairwiseWeightedMinkowski": [
+        "86fc391f9e25ba02326b7a05b8671ff61a4ca3ec5c5a4e9172244f7a437b495a"
+      ],
+      "PairwiseMahalanobisFull": [
+        "e7fac83b2adcc43c6824756b4bd347a30c3d09655ba9fef7aacd9a4251b3d00d"
+      ],
+      "PairwiseMahalanobisDiag": [
+        "6420e815991b85dda9c8732727ab66effa56b9a1234065028aa667ff8e52db9d"
+      ],
+      "SortBalance": [
+        "cc2813c05fd873784a8ffbf1114fff428a2aee2d8e401c1824bdf1c2138f8753"
+      ],
+      "CounterKeysJit": [
+        "5f8ba74bf33e304fe1ae51fa1141beb29e004310ff549ee95f0c4820a8ac7f08"
+      ],
+      "MCRegenerate": [
+        "039b337434f1a88a51f1b50b1c8a1abbf2c04c1844accbb75a32b848ec2e0e4a"
+      ],
+      "BatchScore": [
+        "080009622ebb38ad10280ada9e8714e60e71d4a5810112e2abfadb720129fe77"
+      ],
+      "CounterScore": [
+        "1708920edf3eabb4696d023102df3c4ef3c368fb1bc0bc2c6cdbcdd7f2f567b7"
+      ],
+      "FusedScore": [
+        "bf2cd780439f53167887e9c614745e2040a6fad69f1c6fca37b6ef2492db71ce"
+      ]
+    },
+    "2,9,64,1": {
+      "InsertOnesVectorized": [
+        "c91599fffa7be48ae0f96ac984b263eaed4428b23fb89bac4bd96f7816515c4e"
+      ],
+      "InvalidRows": [
+        "30d80cc20e1f9024cf85ea23b00fa5ebd81316368bfb642d308c153185de3abe"
+      ],
+      "WhitenedT2Jit": [
+        "fd99024f8d8f3261766100919a4a9905fc570fb1244045c755917a63419b45c9",
+        "06bd1e81ccccb5b2afa6a3569c28f0ee660628b32c93fc4c79a1a2fb32973b51",
+        "2c1708cf2bdad381d82f92048791b258389e33fd7b7501fdb8ec346fd273c5b0",
+        "09cbae43d2afe7b7ad9f706ecf4362a97cbd70e0de4bb6f3ab4fa5e038781bd1"
+      ],
+      "CandidateMoments": [
+        "e247b9ff1866609a91789ed6d4ecb8607482d8e7b775d6e4fbfa13e0ce0db2d9",
+        "0e456531899d24284efc55cc6c454c7d0a2d9ac676f8a11bbbadc3da07c09d2c",
+        "dfd630af864f784cba713f8be8aa4e72c104c0f781fb86c29de58c4bccc03339",
+        "c39a53e6500c88a9962bc78b1d1dca34d6b223f3aa415e738ac229fd3782ad0d"
+      ],
+      "IsBinary": [
+        "858925adbab287b9358c155bd49d0d578159f3fcb544ccd08fc5b72cbba69e1b",
+        "952b121904084a5ea4e4b3f10693675d3e0fbcd03a4ec948894a10420b562095",
+        "df53adc772977fbea5bab347fb27bb1d15957a3e2d4226d6fc5bfa2305115cfa",
+        "e4e53231dabacb771804ab5193841e3bfdcf26f690de49f0ed895e46ea19f40e"
+      ],
+      "W_VectorizedFastDiffInMeans": [
+        "7905977df800d49347e02803f8c1d7434af781ab5d52450231cb13d622069387"
+      ],
+      "PairwiseSqEuclidGemm": [
+        "66bf5687b8d7bd6bfca89686f66fbbdbc930d91c6cd3505d7bcdca1457161932"
+      ],
+      "PairwiseSqEuclidean": [
+        "fb88a169e796fa6c3cdc691f80977f37f6a65de94ebb436dfbeabf62cc731f59"
+      ],
+      "PairwiseEuclidean": [
+        "101f3a14eeffe9d6ad7df3b2320221852a9deb9895cd3c8fd4dc716e4105fd7e"
+      ],
+      "PairwiseManhattan": [
+        "57d6e52f296ea1bc3dec7429c55a658babc6bc3f7e5cfd9f2ecfe19f43c1beca"
+      ],
+      "PairwiseChebyshev": [
+        "dc27220b9e6eb5aa49cdc998739ce51a5e8680085bab9946ca837d43b9ab5304"
+      ],
+      "PairwiseCosine": [
+        "1c9ba53c7264d76f07559bd95e662d5cd26c56bf7d4c303f2dcf951d8f97ebab"
+      ],
+      "PairwiseMinkowski": [
+        "5d7dbd1656e3061784677e9989a8bef4d7bcfed7e81bae2138e26a4c0e67fc4b"
+      ],
+      "PairwiseWeightedMinkowski": [
+        "d016d068f673c337608d5f5fbff02e1970d2d8cfb63b1d74df209d1159c8b9e9"
+      ],
+      "PairwiseMahalanobisFull": [
+        "1c6950a3d30a3872667d382be6083f1eb05849f9813ed1b68db8ac0660b58fc5"
+      ],
+      "PairwiseMahalanobisDiag": [
+        "67466ef2c99cb16230f7a320714bf1fef6a68468f2cb5a287bad4be64d9e444c"
+      ],
+      "SortBalance": [
+        "f71ade6cd59f5c7473bd2cf7cc54a87861e4076a71046ef13cf5b4a33f647e14"
+      ],
+      "CounterKeysJit": [
+        "76b7d68c172137d803d419ef8da58e6909577510880033b693f58a7b2f37d068"
+      ],
+      "MCRegenerate": [
+        "eda1ef3a4a03084a7a013870d17bdb61666265914a0ceac2b24987db076823ed"
+      ],
+      "BatchScore": [
+        "a9ca01203feac962f4147aaeeaefd1a1171a14b00fca13868bc7d39c0a589e63"
+      ],
+      "CounterScore": [
+        "8d35f4fb993091e644a43eb24e55b1b1f9c230ffc7fe82e9262597e66d1f1e1c"
+      ],
+      "FusedScore": [
+        "a1691b5acc8166c8a742fcaa44e6d0343cf5805a5043b3498bc41b6f83c5d85c"
+      ]
+    },
+    "5,8,65,7": {
+      "InsertOnesVectorized": [
+        "18338b24b655040c1bfaab6cb4aaa413473737a51eae74314a5bf8b01974966c"
+      ],
+      "InvalidRows": [
+        "0737afe22146fd8c9a0b176c6fecdba84d939f5f7f5d5ae8e4d2f532f9c7aece"
+      ],
+      "WhitenedT2Jit": [
+        "4e220ebade4efe710e0c358ecfc3f8434f500bffb254abed969a22622d559551",
+        "d6b38bd5fb4a714946cc75d0034f9c34c02d239a057a1d94cc40f52d6174e79b",
+        "ea12a8c0c21bed00296a4c8b8190d485632c9bff21598bbe2ffc9ddfe33517a5",
+        "52439555ed066689b60e139f54b452a9c8c77e1b9b9904b6e544cb72fd0fa591"
+      ],
+      "CandidateMoments": [
+        "69dfe70add2bbee0ba70842de2a7568d79b93f1b339abf7c8a73737ca5fc5c8b",
+        "0391567e049d2dffd9c42226d8fd1f74be64c8c7f10195b675ec0cf4fc533613",
+        "adf00e8056ea7aebb6d4bd3227a91df0b5081f56ca160561e0a917ed2fd3ee1e",
+        "e080c85813fc2bd5eaf97cf6b1a67fa0fafd567190f03beb9b2eea25294c32b1"
+      ],
+      "IsBinary": [
+        "02967dc8a14429fcf32a06c91dd2e0b2fc2bd9203a6caa4e5883693953e84747",
+        "906ed348bdee862a851f305ab11426502d233602e2988dfbde6a86fa8d62752c",
+        "e8fb299bfa6c1ca447756b864a4ee30860f57d1a23f120401238f464d8a4b53a",
+        "608e3cbf2bb36b7287f4147b676f41da17732ccd8a7ac426340c15518f9e0f6c"
+      ],
+      "W_VectorizedFastDiffInMeans": [
+        "98659409cf8c8d50d67925d384161e6c3152f0ba4090927ac804c691f168d1d0"
+      ],
+      "PairwiseSqEuclidGemm": [
+        "49720f18371adcc1dff1985a0fafbbf7cdaf2459a7021a9294fafe92e4bc329e"
+      ],
+      "PairwiseSqEuclidean": [
+        "b7da572c9ff3887f237e19c698d635e2b897d246e24b1e8b1988bc2b7d3ab6e4"
+      ],
+      "PairwiseEuclidean": [
+        "a4891bf2645266bc00c56e54971e68347f99b9c5c179f6fb1c8339b64f09b972"
+      ],
+      "PairwiseManhattan": [
+        "3318517ed2879b576c89c437a16bc16601dd22fa99c6ffd1b543be5b97978592"
+      ],
+      "PairwiseChebyshev": [
+        "d9bd068501b97377b73fc931a89a7a861bc78dc49bc7af52f92c3ef4d57398d9"
+      ],
+      "PairwiseCosine": [
+        "d8452ca4981cd130215a4e35343f043e19c864ae98802fdbe73ba37cfcc408af"
+      ],
+      "PairwiseMinkowski": [
+        "6a369b08815ebc36976df51e57732c22cc7e08078c0baa1f773196883fe1baf8"
+      ],
+      "PairwiseWeightedMinkowski": [
+        "b2c42df3aed09966ff0592d13f8f188644f412212a351d56a040b6a8bc1476b2"
+      ],
+      "PairwiseMahalanobisFull": [
+        "ee054bf7270c9c9c785b79fc548d94cd93fc3c0417efdd82bed2da9cb929ba25"
+      ],
+      "PairwiseMahalanobisDiag": [
+        "ac6354b81c333323359d41849862763d72fef40ee6965d0abb9939baa2042cd8"
+      ],
+      "SortBalance": [
+        "4a75736c0b1495a8eb6d261665cc0a580c94522dee3821d22df48bb1aa4d4957"
+      ],
+      "CounterKeysJit": [
+        "af118c702fb1236ee37e8e0ddd7ecb57f43525b6eb9ba1443300aae2c1e46507"
+      ],
+      "MCRegenerate": [
+        "11277100fe9d5fa0c8e48cf4a1c79d915a1589694df6365c79fee9a6ecfadfb9"
+      ],
+      "BatchScore": [
+        "313f24433ea8e8b1d26ae6e0131c4907997eaff895183648765da26f379d3ba3"
+      ],
+      "CounterScore": [
+        "311fab3392f94faf49597cfd4eca523eda796c9d7f21bc1829434f6d3fb95242"
+      ],
+      "FusedScore": [
+        "bc87a215892ed9f6c5183a0ebd103081bc1d0899fadfb8bf9acbe498c94cf5f1"
+      ]
+    },
+    "1,5,65,3": {
+      "InsertOnesVectorized": [
+        "ba562900d89eb3c71b8d73169d5d6c46d4e9951f7887ec4d8698ce4ecdb4b933"
+      ],
+      "InvalidRows": [
+        "cc2c0ca98a3c3b69022820ad95ed8c1c9388da06abb92e9f93bd4817b93376b9"
+      ],
+      "WhitenedT2Jit": [
+        "f4472412d91d6f0c74a7ff5a845fa404c95680f5cf0efc3442515087245d4874",
+        "99d3c77dee53d3ff1285e84df35b36154a3b9db5479678c0374463143fde71a4",
+        "93ef07d214003d095d15dd28b0275081a3c31be5b70cf99a1380e34ecd04ca89",
+        "860f8b880952ee6ca130875fd7e98bccd1c7fcddf0731492d65b7af23a16a513"
+      ],
+      "CandidateMoments": [
+        "73d133c2ad998fa527f41d61482d6ba519a18aa84577c08d027678324779f30a",
+        "073aa46ece07087c1ec0a94964e7217b15686112981cf4ad28f4589261a8acc0",
+        "c1645cab7c1991b8241a2ee854f37f6b83fb308dcd21fe4b23a20a664cb91665",
+        "3376649366920dc213ea0b8d020ed999ee522afaf94b8707aaafd2b94eeadbc1"
+      ],
+      "IsBinary": [
+        "6a4d5904146a71dbb81166850d91bbaaee2321d15aaeaad081b57cbeeae0df11",
+        "9400f3c3dc6ec7659620965e965617a2a71d67c543fe700aac468ef74db32545",
+        "1291d4ff27c76154ced8f732d60047f3433a8886bba8f48e169e7d38afca18f5",
+        "c0054f673b21013a2c6aaf3e9293fcbd273bfa51e9ef8ff4ec3c8d7ce4939cb8"
+      ],
+      "W_VectorizedFastDiffInMeans": [
+        "302a2cd3cce17fd26f30d86a535952ebe2da433d5b0b8a22b1238f459a6adbdb"
+      ],
+      "PairwiseSqEuclidGemm": [
+        "bf81b37ff56a54e26fda1fe0a062a02e65aec548211ab96e536870d59eed2d84"
+      ],
+      "PairwiseSqEuclidean": [
+        "c7c56f2739d70f1506cd97eb3dfa4176cf2c73e19c9745b039fe224fbd8074f0"
+      ],
+      "PairwiseEuclidean": [
+        "c2bd646a8633db5eb10f22767d514fa8ba8bd50197c0bc033b5dff9d56b63cf7"
+      ],
+      "PairwiseManhattan": [
+        "fcbf2bb7d0430b10818bed59d8fc68cf02d707ce2d9142301314da7908b28e14"
+      ],
+      "PairwiseChebyshev": [
+        "bc66f00e36aeb3bb04d6a1b65e00bc511e079be3375b67973413fb5a8b892784"
+      ],
+      "PairwiseCosine": [
+        "91332e5c788a6e31e2276f07f2d8d80e3f15c4b94dedcbf17e03ef79d41d18e8"
+      ],
+      "PairwiseMinkowski": [
+        "967550fd31d7f3c37d096e97175b2323cb888438f4b09afb4a6ae49690e85e4e"
+      ],
+      "PairwiseWeightedMinkowski": [
+        "f0ac9f8ae34793a11203635c3d0c639de5337e6588e17e366986266aefcb9920"
+      ],
+      "PairwiseMahalanobisFull": [
+        "1252c69ddcce2fe66b76065c24abd49c441c6812bda5426dfb7bcaef0307d690"
+      ],
+      "PairwiseMahalanobisDiag": [
+        "b50e74e3e214bb36b0e9cebe9e7f0deacecf18081f2c75b2a6091cfe5890d261"
+      ],
+      "SortBalance": [
+        "d0d5609aabb0825336b45b21f432676cfd8b1a76d1c1d149d1180c57f15e7b73"
+      ],
+      "CounterKeysJit": [
+        "5edb9c91ac722d5e7883f8a48a17f7c8c5c5baf5b4352a72af1e77ea132eb92f"
+      ],
+      "MCRegenerate": [
+        "d9bc70c7c2cf586a0daa2cddb3712e179cdebf8ddd2b4e739649ddd9cd63c7f9"
+      ],
+      "BatchScore": [
+        "1761c5cab080138470a94d50a24f645094ecf0e97196043eb5f2c4f7d6ba55c1"
+      ],
+      "CounterScore": [
+        "40a8eaa7635a9d399d7f6795e29668a6035fb04a6061c31f80211409847af9ea"
+      ],
+      "FusedScore": [
+        "01cb8158437c3fd4ac9535e6aeb3c76ff207b5c3ed1bc132d4088b42c93e8ec1"
+      ]
+    },
+    "7,100,128,43": {
+      "InsertOnesVectorized": [
+        "ebc069f9858858ee1bb040e799d6ad7aa3f46f627342386b2b04506d5f7ebf45"
+      ],
+      "InvalidRows": [
+        "f5befa80a3d260c9c907579d2fb5b4737f1fa2c25bdf36ef29eaf868f178a8aa"
+      ],
+      "WhitenedT2Jit": [
+        "d9579aa349b07cf87830da0c81b281582bede7026afa7503974629ab7328b6ad",
+        "f0db6ff7629dc8436cbcdcc3376b05b502b484513abbcb353dd363ef494389ec",
+        "214b7b2b846ca064ed59bc4bb6c0a3f44000de8cbf06c98d18ed149991d5acfd",
+        "d429c1cfb5bd07f9a7eb3ba49e2335dbd7797020b7cb4ca09de28b8788edb263"
+      ],
+      "CandidateMoments": [
+        "7b0739539fb7ebbbf48560786b05f40f9ae721d5ad08d35605beeb4b6028d2fa",
+        "303aa6ae03d0772b8fa17cc319776caff98c59f74178f8fe2302e00b49361b4d",
+        "86110084ad995d2979d37d7397a298287c6990531da481c18ecbc71728494386",
+        "5de0b31c1fd360798a45546b6960587a05a22d76a5a48eab9ccc29b0270c4ba0"
+      ],
+      "IsBinary": [
+        "80856b97b0028828f70fc543234e68680fc54d4b3fe4a154a807dc79a6f1cf11",
+        "b8648b20bdde416e67f5cfc8d55985a138dc106f41bdb8ed9f5991016d04b506",
+        "4dd0e91c122911b6db75e3b902c524a5488080b4adc481f14c2dece42eba4d2c",
+        "83f493eacffbf60af7184ecf794b546cfc8d48ea790f9208e3ba4ac4eec99f41"
+      ],
+      "W_VectorizedFastDiffInMeans": [
+        "8c327636506c47fa6825ce611ac5221432771f8476469564274f82201c6663e1"
+      ],
+      "PairwiseSqEuclidGemm": [
+        "f7d60ef709f970bf9d0c1cb70c7d26d0f15144d55a07c2a0dc453fe732ba0738"
+      ],
+      "PairwiseSqEuclidean": [
+        "db155585feda1e1b9079aadc19252e9153c18e238911eb81ebc2196327ee40ed"
+      ],
+      "PairwiseEuclidean": [
+        "015994052aa57056d703ceea4a9f4a68cc6e20b34246d556b3e8342f7ea60b89"
+      ],
+      "PairwiseManhattan": [
+        "90aa94a47e9255445e7a4947c4325aa06990dc9201ccb17e54ba9fd2aaecf799"
+      ],
+      "PairwiseChebyshev": [
+        "f4cc6c07cecbb6e75b39967f3a065f3bccaec1d9a3ac6ebb74dd2cdf1bba23c3"
+      ],
+      "PairwiseCosine": [
+        "da32be3c4e75320800468464745dd290d94fb5f4ab904b576f86163124e92d22"
+      ],
+      "PairwiseMinkowski": [
+        "1d17a64a69cef080e352f67d2aefb2b811c9eb6b972281de4d5df1d20e1b0aa8"
+      ],
+      "PairwiseWeightedMinkowski": [
+        "49350f5158667b3a5b2630f9c6ac0ccf916933e668f675fc4c26b4b88fe96088"
+      ],
+      "PairwiseMahalanobisFull": [
+        "8d08358729f6c3f2d3622b60dfc1b3e4fe0d7db712615f9bec48dd1028910383"
+      ],
+      "PairwiseMahalanobisDiag": [
+        "8a2b0dae234c0362908511b43da65bd2e3051952f576a40a0995c9be2bd2a1c6"
+      ],
+      "SortBalance": [
+        "eebbbecfd03b09cadd67ce57e9e6121150c57f47de6d2ff531a615318d380fb3"
+      ],
+      "CounterKeysJit": [
+        "dc9e280600b1d989011efe4827f5ea1ab0856b124b4e107ca44d399998ecb722"
+      ],
+      "MCRegenerate": [
+        "2b27657edb15282c252ac2af79af62d854df2a9a5e2d3de08f0c196bcfeecdac"
+      ],
+      "BatchScore": [
+        "d11f8f36c7bcb5610ec3716459ce89d8517e21c815596eda56430eb017c02660"
+      ],
+      "CounterScore": [
+        "58df46138a05a35af65057d8aebcaad821d9e49e11c11c73b13023d631e2e88f"
+      ],
+      "FusedScore": [
+        "776e88b20cedad2da63d59c188bee3e2acb0fd55faf69250456b919efd60875a"
+      ]
+    }
+  }
+}

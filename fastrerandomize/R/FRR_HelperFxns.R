@@ -177,7 +177,8 @@ check_jax_availability <- function(conda_env = "fastrerandomize_env",
   S <- stats::cov(X)
   L <- .psd_inv_sqrt(S)
   Xw <- if (approximate_inv) sweep(Xc, 2L, sqrt(S_inv_approx), "*") else Xc %*% L
-  list(Xw = Xw, S_inv = L %*% t(L), S_inv_approx = S_inv_approx)
+  list(Xw = Xw, S_inv = L %*% t(L), S_inv_approx = S_inv_approx,
+       L = if (!approximate_inv) L)
 }
 
 .is_default_threshold <- function(threshold_func) {
@@ -228,27 +229,21 @@ check_jax_availability <- function(conda_env = "fastrerandomize_env",
   invisible(TRUE)
 }
 
-# Float64 difference in means, using means when the counts match so that an
-# assignment and its complement give exactly negated values.
-.dim64 <- function(Y, w, n0, n1) {
-  if (sum(w == 1) == n1 && sum(w == 0) == n0) {
-    return(mean(Y[w == 1]) - mean(Y[w == 0]))
-  }
-  sum(Y[w == 1]) / n1 - sum(Y[w == 0]) / n0
-}
-
 # Closed form of the fiducial-search statistic. For binary w, the difference in
 # means of Y0 + w * tau (Y0 = Y - obsW * tau) is a_w + tau * (c_w - b_w) with
 # a_w = D(Y, w), b_w = D(obsW, w), c_w = sum(w) / n1. G holds the per-row sums
 # w . (Y - mean(Y)), w . obsW, and sum(w).
 .fi_components <- function(G, Y, obsW, n0, n1) {
-  r <- G[, 3L]
-  s <- G[, 1L] + mean(Y) * r
+  r <- round(G[, 3L])
   m <- round(G[, 2L])
-  r <- round(r)
+  s <- G[, 1L]
+  center <- mean(Y)
+  # Work with centered totals throughout. The offset cancels for fixed-size
+  # assignments. Reconstructing the raw totals first loses small contrasts.
+  offset <- center * (r / n1 - (length(Y) - r) / n0)
   list(
-    a = s / n1 - (sum(Y) - s) / n0,
-    slope = r / n1 - (m / n1 - (sum(obsW) - m) / n0),
+    a = s / n1 - (sum(Y - center) - s) / n0 + offset,
+    slope = .fi_slope(r, m, sum(obsW), n0, n1),
     r = r
   )
 }
@@ -277,35 +272,6 @@ check_jax_availability <- function(conda_env = "fastrerandomize_env",
     immediate. = TRUE
   )
   invisible(TRUE)
-}
-
-.fi_initial_bounds <- function(tau_obs) {
-  tau_obs <- as.numeric(tau_obs)[1]
-  bound_range <- max(3 * abs(tau_obs), 1)
-  c(tau_obs - bound_range, tau_obs + bound_range)
-}
-
-.fi_step_multiplier <- function(c_initial) {
-  if (length(c_initial) != 1L || !is.numeric(c_initial) ||
-      !is.finite(c_initial) || c_initial <= 0) {
-    stop("'c_initial' must be a finite positive number.", call. = FALSE)
-  }
-  as.numeric(c_initial) / 2
-}
-
-.fi_search_grid <- function(bounds, tau_obs, length.out = 100L) {
-  bounds <- sort(as.numeric(bounds))
-  fi_range <- abs(diff(bounds))
-  expansion <- max(fi_range * 0.5, abs(as.numeric(tau_obs)[1]) * 0.5, 1)
-  seq(bounds[1] - expansion, bounds[2] + expansion, length.out = length.out)
-}
-
-.fi_accepted_range <- function(tau_seq, tail_probabilities, alpha) {
-  accepted <- is.finite(tail_probabilities) & tail_probabilities > alpha / 2
-  if (!any(accepted)) {
-    return(c(NA_real_, NA_real_))
-  }
-  range(tau_seq[accepted])
 }
 
 .resolve_jax_seed <- function(seed = NULL) {

@@ -167,10 +167,18 @@ initialize_jax <- function(conda_env = "fastrerandomize_env",
       fastrr_env$WhitenedT2(design_[[1]], W_, n0, n1)
     })
 
+    # A sum alone cannot detect a repeated scatter index or a corrupt
+    # permutation such as (2, 0, 0, 0) for two treated units.
+    fastrr_env$InvalidRows <- fastrr_env$jax$jit(function(W_, n1_int) {
+      binary_ <- jnp$logical_or(jnp$equal(W_, 0L), jnp$equal(W_, 1L))
+      jnp$logical_or(jnp$logical_not(jnp$all(binary_, 1L)),
+                      jnp$not_equal(jnp$sum(W_, 1L), n1_int))
+    })
+
     fastrr_env$MCRegenerate <- fastrr_env$jax$jit(function(keys_, base_, n1_int) {
       W_ <- fastrr_env$BatchPermutation(keys_, base_)
       list(W_$astype(jnp$int8),
-           jnp$sum(jnp$not_equal(jnp$sum(W_, 1L), n1_int)))
+           jnp$sum(fastrr_env$InvalidRows(W_, n1_int)))
     })
 
     fastrr_env$SortBalance <- fastrr_env$jax$jit(function(M_) {
@@ -220,7 +228,7 @@ initialize_jax <- function(conda_env = "fastrerandomize_env",
     }
     if (!exists("PairwiseEuclidean", envir = fastrr_env, inherits = FALSE)) {
       fastrr_env$PairwiseEuclidean <- fastrr_env$jax$jit(function(A_, B_) {
-        fastrr_env$jnp$sqrt(fastrr_env$PairwiseSqEuclidean(A_, B_) + 1e-12)
+        fastrr_env$jnp$sqrt(fastrr_env$PairwiseSqEuclidean(A_, B_))
       })
     }
     if (!exists("PairwiseManhattan", envir = fastrr_env, inherits = FALSE)) {
@@ -323,7 +331,7 @@ initialize_jax <- function(conda_env = "fastrerandomize_env",
   score_keys <- function(keys_, idx_, design_, base_, n0, n1, n1_int, max_draws_) {
     W_ <- fastrr_env$BatchPermutation(keys_, base_)
     valid_ <- jnp$less(idx_, max_draws_)
-    n_bad <- jnp$sum(jnp$logical_and(valid_, jnp$not_equal(jnp$sum(W_, 1L), n1_int)))
+    n_bad <- jnp$sum(jnp$logical_and(valid_, fastrr_env$InvalidRows(W_, n1_int)))
     list(jnp$where(valid_, balance_(W_, design_, n0, n1), jnp$inf), n_bad)
   }
   score_start <- function(key_, lane_, start_, design_, base_, n0, n1, n1_int, max_draws_) {

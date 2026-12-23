@@ -46,7 +46,13 @@
 #'
 #' The balance filtering process uses Hotelling's T-squared statistic by default to measure
 #' multivariate balance between treatment and control groups. Randomizations are
-#' accepted if their balance measure is below the specified quantile threshold.
+#' accepted at or below the type-7 quantile, including all cutoff ties.
+#' The rank uses the exact binary value of the supplied probability. Default
+#' scores near the cutoff are compared using exact rational arithmetic.
+#' Returned balance scores are approximate float32 values.
+#' For a full inverse the computed whitening factor is treated as fixed.
+#' Complementary balanced allocations share a score. A user-supplied threshold
+#' retains its own score semantics and the JAX quantile filter.
 #'
 #' @examples
 #' 
@@ -130,12 +136,13 @@ generate_randomizations_exact <- function(
   ZerosHolder <- jnp$zeros(as.integer(n_units), dtype = jnp$int32)
   candidate_randomizations <- fastrr_env$InsertOnesVectorized(combinations, ZerosHolder)
   .assert_valid_rows(
-    .to_r(jnp$sum(jnp$not_equal(jnp$sum(candidate_randomizations, 1L), n_treated))),
+    .to_r(jnp$sum(fastrr_env$InvalidRows(candidate_randomizations, jnp$int32(n_treated)))),
     n_treated
   )
   candidate_randomizations <- candidate_randomizations$astype(jnp$uint16)
 
-  M_results <- NULL; if(!is.null(X)){
+  M_results <- NULL
+  if (!is.null(X)) {
     # Balance inputs are built in double precision on the host
     default_threshold <- .is_default_threshold(threshold_func)
     design <- .balance_design(X, approximate_inv, need_full_inverse = !default_threshold)
@@ -148,6 +155,12 @@ generate_randomizations_exact <- function(
         jnp$float32(n_units - n_treated),
         jnp$float32(n_treated)
       )
+      accepted <- .exact_selection(candidate_randomizations, as.numeric(.to_r(M_results)),
+                                   X, design, n_treated, randomization_accept_prob)
+      takeM_ <- jnp$array(array(as.integer(accepted$index - 1), length(accepted$index)),
+                          dtype = jnp$int32)
+      M_results <- jnp$array(array(accepted$scores, length(accepted$scores)),
+                             dtype = jnp$float32)
     } else {
       M_results <- jnp$reshape(threshold_func(
         jnp$array(X, dtype = jnp$float32),                        # Covariates
@@ -158,23 +171,13 @@ generate_randomizations_exact <- function(
         jnp$array(n_treated),                                     # Sample sizes
         approximate_inv
       ), -1L)
+      # Arbitrary thresholds need not be complement-invariant.
+      a_threshold <- jnp$quantile(M_results, jnp$array(randomization_accept_prob))
+      takeM_ <- jnp$where(jnp$less_equal(M_results, a_threshold))[[1]]
+      M_results <- jnp$take(M_results, indices = takeM_, axis = 0L)
     }
-    
-    # Find acceptance threshold based on specified quantile
-    a_threshold <- jnp$quantile( 
-      M_results,  
-      jnp$array(randomization_accept_prob)
-    )
-
-    # Keep only randomizations with balance measure at or below threshold (use less_equal to include ties)
-    candidate_randomizations <- jnp$take(
-      candidate_randomizations,
-      indices = (takeM_ <- jnp$where(jnp$less_equal(M_results, a_threshold))[[1]] ),
-      axis = 0L
-    )
-    M_results <- jnp$take( M_results, indices = takeM_, axis = 0L )
+    candidate_randomizations <- jnp$take(candidate_randomizations, takeM_, axis = 0L)
   }
-  
   return(list("candidate_randomizations"=candidate_randomizations,
               "M_candidate_randomizations"=M_results))
 }

@@ -12,9 +12,6 @@
 #' @param n0_array An optional array specifying the number of control units.
 #' @param n1_array An optional array specifying the number of treated units.
 #' @param findFI A logical value indicating whether to find the fiducial interval. Default is FALSE.
-#' @param c_initial A finite positive step-size scale for the fiducial interval
-#'   search. The default of \code{2} preserves the standard update scale; smaller
-#'   or larger values decrease or increase the stochastic update size.
 #' @param conda_env A character string specifying the name of the conda environment to use 
 #'   via \code{reticulate}. Default is \code{"fastrerandomize_env"}.
 #' @param conda_env_required A logical indicating whether the specified conda environment 
@@ -24,22 +21,23 @@
 #' @return Returns an S3 object with slots: \itemize{
 #'   \item `p_value` A numeric value or vector representing the p-value of the test (or the expected p-value under the prior structure specified in the function inputs).
 #'   \item `FI` A numeric vector representing the fiducial interval if \code{findFI=TRUE}.
+#'     Returns \code{c(-Inf, Inf)} if fixed ties alone exceed both tail thresholds.
 #'   \item `tau_obs` A numeric value or vector representing the estimated treatment effect(s).
 #'   \item `fastrr_env` The fastrerandomize environment. 
 #'   \item `candidate_randomizations` The candidate matrix, when supplied as an R matrix;
 #'     otherwise \code{NULL}, and the 'JAX' array is kept in `candidate_randomizations_array`
-#'     (it is not copied back to R).
+#'     (only ambiguous rows are fetched for numerical refinement).
 #' }
 #'
 #' @details
-#' All statistics are computed from one pass over the candidates: for a binary
-#' candidate \code{w}, the difference in means under the sharp null of effect
-#' \code{tau} equals \code{a_w + tau * (c_w - b_w)}, where \code{a_w} is the
-#' difference in means of \code{obsY} under \code{w}, \code{b_w} that of
-#' \code{obsW}, and \code{c_w = sum(w) / n1}. The fiducial search then runs on
-#' these per-candidate values. \code{tau_obs} is computed in double precision,
-#' and candidates whose statistic ties \code{tau_obs} up to float32 error are
-#' re-evaluated in double precision, so exact ties are counted consistently.
+#' One pass computes the candidate moments. Under a hypothesized effect
+#' \code{tau}, each statistic is affine with nonnegative slope. The interval
+#' inverts both inclusive tails at the strict probability cutoff
+#' \code{alpha / 2} by selecting crossing ranks, without consuming randomness.
+#' Repeated candidates count separately. Candidate contrasts use the observed
+#' group sizes even when a candidate has a different number treated.
+#' Ambiguous comparisons are recomputed as exact rational numbers from the
+#' supplied outcomes. Reported effects and finite endpoints are numeric.
 #'
 #' @section References:
 #' \itemize{
@@ -100,7 +98,6 @@ randomization_test <- function(obsW = NULL,
                                n0_array = NULL,
                                n1_array = NULL,
                                findFI = FALSE,
-                               c_initial = 2,
                                conda_env = "fastrerandomize_env",
                                conda_env_required = TRUE
                                ){
@@ -144,13 +141,22 @@ randomization_test <- function(obsW = NULL,
   }
   if (!is.null(candidate_randomizations)) {
     candidate_randomizations <- as.matrix(candidate_randomizations)
+    # Test the original values before float32 conversion can round to 0 or 1.
+    if ((!is.numeric(candidate_randomizations) && !is.logical(candidate_randomizations)) ||
+        anyNA(candidate_randomizations) ||
+        (is.double(candidate_randomizations) &&
+         !all(candidate_randomizations == 0 | candidate_randomizations == 1))) {
+      stop("Candidate randomizations must contain only 0 and 1 values.", call. = FALSE)
+    }
     if (nrow(candidate_randomizations) == 0L ||
         ncol(candidate_randomizations) != length(obsW)) {
       stop("'candidate_randomizations' must have one column per observed unit and at least one row.",
            call. = FALSE)
     }
   }
-  step_multiplier <- if (findFI) .fi_step_multiplier(c_initial) else 1
+  if (!is.character(conda_env) || length(conda_env) != 1L || is.na(conda_env)) {
+    stop("'conda_env' must be a string. Remove the obsolete c_initial argument.", call. = FALSE)
+  }
 
   if( is.null(.ensure_backend(conda_env, conda_env_required)) ) { return(NULL) }
   jnp <- fastrr_env$jnp
@@ -161,6 +167,10 @@ randomization_test <- function(obsW = NULL,
   if(is.null(candidate_randomizations_array)){
       candidate_randomizations_array <- jnp$array(candidate_randomizations,
                                                   dtype = jnp$float32)
+  } else if (!is.null(candidate_randomizations) &&
+             !isTRUE(.to_r(jnp$array_equal(candidate_randomizations_array,
+                                           jnp$array(candidate_randomizations))))) {
+    stop("The supplied candidate matrix and JAX array must agree.", call. = FALSE)
   }
   candidate_shape <- as.integer(unlist(reticulate::py_to_r(
     reticulate::py_get_attr(candidate_randomizations_array, "shape"))))
@@ -176,95 +186,43 @@ randomization_test <- function(obsW = NULL,
   n0 <- if (is.null(n0_array)) sum(obsW == 0) else as.numeric(.to_r(n0_array))
   n1 <- if (is.null(n1_array)) sum(obsW == 1) else as.numeric(.to_r(n1_array))
 
+  if (length(n0) != 1L || length(n1) != 1L || !is.finite(n0) || !is.finite(n1) ||
+      n0 != sum(obsW == 0) || n1 != sum(obsW == 1)) {
+    stop("'n0_array' and 'n1_array' must match the observed group sizes.", call. = FALSE)
+  }
+
   # perform randomization inference using input data
   {
     # One pass over the candidates; every statistic below is linear in these sums
+    centered <- obsY - mean(obsY)
+    magnitude <- max(abs(centered))
+    # Keep even a full row sum in the normal float32 range for large inputs.
+    if (!is.finite(magnitude)) {
+      # Still compute the binary moments. The error budget forces refinement.
+      centered[] <- 0
+      magnitude <- 0
+    }
+    scale <- if (magnitude > 2^126 / length(obsY)) magnitude else 1
     G <- matrix(.to_r(fastrr_env$CandidateMoments(
       candidate_randomizations_array,
-      jnp$array(obsY - mean(obsY), dtype = jnp$float32),
+      jnp$array(centered / scale, dtype = jnp$float32),
       jnp$array(obsW, dtype = jnp$float32)
     )), ncol = 3L)
-    fi <- .fi_components(G, obsY, obsW, n0, n1)
+    G[, 1L] <- G[, 1L] * scale
+    pool <- if (is.null(candidate_randomizations)) candidate_randomizations_array else candidate_randomizations
+    G <- .exact_counts(G, pool, obsW)
+    data <- .inference_data(G, pool, obsW, obsY, n1, scale, device = TRUE)
+    fi <- data$fi
     if (any(fi$r != n1)) {
       warning("Some candidate randomizations do not have the observed number of treated units.",
               call. = FALSE)
     }
-    tau_obs <- .dim64(obsY, obsW, n0, n1)
+    tau_obs <- .as_double(data$theta)
+    p_value <- .inference_p(data)
 
-    # Re-evaluate in double precision the candidates whose |statistic| is within
-    # float32 error of |tau_obs|, so that exact ties (e.g. obsW itself) stay ties
-    tol <- 4 * length(obsY) * 2^-24 * sum(abs(obsY - mean(obsY))) * (1 / n1 + 1 / n0)
-    near <- which(abs(abs(fi$a) - abs(tau_obs)) <= tol)
-    if (length(near) > 0L) {
-      near_rows <- if (!is.null(candidate_randomizations)) {
-        candidate_randomizations[near, , drop = FALSE]
-      } else {
-        matrix(.to_r(jnp$take(candidate_randomizations_array, jnp$array(near - 1L), axis = 0L)),
-               ncol = length(obsW))
-      }
-      fi$a[near] <- apply(near_rows, 1L, function(w) .dim64(obsY, w, n0, n1))
-    }
-    p_value <- mean( abs(fi$a) >= abs(tau_obs) )
-
-    if( findFI ){
-      # Statistic of candidate i at hypothesized effect tau: a[i] + tau * slope[i]
-      a <- fi$a
-      slope <- fi$slope
-
-      n_search_attempts <- 500
-      upperBound_storage_vec <- lowerBound_storage_vec <- rep(NA, n_search_attempts)
-      {
-        initial_bounds <- .fi_initial_bounds(tau_obs)
-        lowerBound_estimate_step_t <- initial_bounds[1]
-        upperBound_estimate_step_t <- initial_bounds[2]
-
-        #setting optimal c
-        z_alpha <- stats::qnorm( p = (1-alpha) )
-        k <- 2 / (  z_alpha *   (2 * pi)^(-1/2) * exp( -z_alpha^2 / 2)  )
-        for(step_t in 1:n_search_attempts){
-          #initialize for next step
-          perm_index <- sample(1:nrow(G), size=1)
-
-          #update lower
-          {
-            lower_tau_at_step_t <- a[perm_index] + lowerBound_estimate_step_t * slope[perm_index]
-
-            c_step_t <- step_multiplier * k * (tau_obs - lowerBound_estimate_step_t)
-            if(lower_tau_at_step_t < tau_obs) {  lowerBound_estimate_step_t <- lowerBound_estimate_step_t + c_step_t * (alpha/2) / step_t  }
-            if(lower_tau_at_step_t >= tau_obs) { lowerBound_estimate_step_t <- lowerBound_estimate_step_t - c_step_t * (1-alpha/2) / step_t }
-          }
-
-          #update upper
-          {
-            upper_tau_at_step_t <- a[perm_index] + upperBound_estimate_step_t * slope[perm_index]
-
-            c_step_t <- step_multiplier * k * (upperBound_estimate_step_t - tau_obs)
-            if(upper_tau_at_step_t > tau_obs) {  upperBound_estimate_step_t <- upperBound_estimate_step_t - c_step_t * (alpha/2) / step_t  }
-            if(upper_tau_at_step_t <= tau_obs) { upperBound_estimate_step_t <- upperBound_estimate_step_t + c_step_t * (1-alpha/2) / step_t }
-          }
-          lowerBound_storage_vec[step_t] <- lowerBound_estimate_step_t
-          upperBound_storage_vec[step_t] <- upperBound_estimate_step_t
-        }
-      }
-
-      # save results
-      FI <- c(lowerBound_storage_vec[length(lowerBound_storage_vec)],
-              upperBound_storage_vec[length(upperBound_storage_vec)])
-
-      # stage 2
-      {
-        tau_pseudo_seq <- .fi_search_grid(FI, tau_obs, length.out = 100L)
-        pvals_vec <- vapply(tau_pseudo_seq, function(tau_pseudo){
-          stat_vec_at_tau_pseudo <- a + tau_pseudo * slope
-          min(mean( tau_obs >= stat_vec_at_tau_pseudo),
-              mean( tau_obs <= stat_vec_at_tau_pseudo))
-        }, numeric(1))
-        FI <- .fi_accepted_range(tau_pseudo_seq, pvals_vec, alpha)
-      }
-    }
+    if (findFI) FI <- .fiducial(data, alpha)
   }
-  
-  # -------------------------------------------------------------------
+
   # Wrap in an S3 constructor
   return(
     fastrerandomize_test(

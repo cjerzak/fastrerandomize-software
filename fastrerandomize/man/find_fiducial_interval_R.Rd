@@ -2,17 +2,9 @@
 % Please edit documentation in R/FRR_BaseRFxns.R
 \name{find_fiducial_interval_R}
 \alias{find_fiducial_interval_R}
-\title{Fiducial interval logic in base R, for randomization test}
+\title{Deterministic fiducial interval in R}
 \usage{
-find_fiducial_interval_R(
-  obsW,
-  obsY,
-  allW,
-  tau_obs,
-  alpha = 0.05,
-  c_initial = 2,
-  n_search_attempts = 500
-)
+find_fiducial_interval_R(obsW, obsY, allW, tau_obs, alpha = 0.05)
 }
 \arguments{
 \item{obsW}{Observed assignment (0/1).}
@@ -24,15 +16,16 @@ find_fiducial_interval_R(
 \item{tau_obs}{Observed difference in means with obsW, obsY.}
 
 \item{alpha}{Significance level (default 0.05).}
-
-\item{c_initial}{A finite positive step-size scale (default 2). The default
-preserves the standard update scale.}
-
-\item{n_search_attempts}{Number of bracket search attempts (default 500).}
 }
 \value{
-2-element numeric vector [lower, upper] or [NA, NA] if none accepted.
+A numeric pair of inclusive endpoints, possibly infinite.
+  Returns two missing values for an empty acceptance set.
 }
 \description{
-Fiducial interval logic in base R, for randomization test
+Deterministic fiducial interval in R
+}
+\details{
+Inverts the two inclusive tails by exact crossing ranks. Supply
+  the value from \code{diff_in_means_R} to use the exact observed contrast.
+  A different reference value is used as supplied.
 }

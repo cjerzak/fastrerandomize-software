@@ -9,6 +9,7 @@
 | [**Data**](#data)
 | [**CRAN**](https://cran.r-project.org/web/packages/fastrerandomize/index.html)
 | [**Documentation**](https://github.com/cjerzak/fastrerandomize-software/blob/main/fastrerandomize.pdf)
+| [**Lean verification**](verification/README.md)
 | [**References**](#references)
 
 [<img src="https://img.shields.io/badge/Demo-View%20Demo-blue" alt="Demo Button">](https://cran.r-project.org/web/packages/fastrerandomize/vignettes/MainVignette.html) [<img src="https://img.shields.io/badge/CRAN-View%20on%20CRAN-green" alt="CRAN Button">](https://cran.r-project.org/web/packages/fastrerandomize/index.html) [<img src="https://img.shields.io/badge/Website-Visit%20Website-orange" alt="Website">](https://fastrerandomize.github.io)
@@ -25,13 +26,15 @@
 We employ a [JAX backend](https://en.wikipedia.org/wiki/Google_JAX) to make exact rerandomization inference possible even for larger experiments where the number of randomizations is in the hundreds of millions or where experimenters seek to maintain balanced randomizations across thousands of features.
 
 # News<a id="news"></a>
-**October 2026 (development version):** We profiled the package's accelerator kernels and found that most of each call's time went to overhead rather than computation. Every call ran a ~0.7 s conda check, Monte Carlo kernels were recompiled on every call, and the fiducial-interval search made about 1,000 small device round trips. We also found that int8 permutations could produce invalid treatment assignments on some GPU backends (observed on ROCm). The fixes:
+**0.5.0 brings breaking changes.** For a fixed candidate pool, fiducial intervals now use deterministic crossing ranks. Remove `c_initial` from `randomization_test()` and remove both `c_initial` and `n_search_attempts` from `find_fiducial_interval_R()`. Name any subsequent backend arguments. Ambiguous p-value comparisons and default exact-design cutoffs use rational arithmetic. Read the [verification results and CPU timings](verification/RESULTS.md) for the assumptions and cost of refinement.
+
+**October 2026 performance history.** We profiled the package's accelerator kernels and found that most of each call's time went to overhead rather than computation. Every call ran a ~0.7 s conda check, Monte Carlo kernels were recompiled on every call, and the fiducial-interval search made about 1,000 small device round trips. We also found that int8 permutations could produce invalid treatment assignments on some GPU backends (observed on ROCm). The fixes:
 - Monte Carlo generation now runs in a single compiled program, with random keys derived per draw. It returns the same randomizations as before for a given seed.
-- Fiducial intervals use a closed form computed in one pass over the candidate randomizations.
+- A single device pass computes the moments used for fiducial inversion.
 - Balance statistics and distances use matrix-product formulations on covariates centered in double precision, which also improves float32 accuracy.
 - Every generated assignment is now checked for validity.
 
-On an AMD Radeon RX 7600M XT GPU, repeated calls became 10–110× faster for Monte Carlo generation, 6–180× for `randomization_test()`, 14× for exact enumeration, and 8–80× for `fast_distance()`. First calls also became faster. On CPU, `randomization_test()` with fiducial intervals went from 40 s to 0.35 s. See [NEWS.md](fastrerandomize/NEWS.md) for details.
+Before the 0.5.0 inference changes, repeated calls on an AMD Radeon RX 7600M XT GPU became 10–110× faster for Monte Carlo generation, 6–180× for `randomization_test()`, 14× for exact enumeration, and 8–80× for `fast_distance()`. First calls also became faster. On CPU, `randomization_test()` with fiducial intervals went from 40 s to 0.35 s. See [NEWS.md](fastrerandomize/NEWS.md) for details.
 
 # Performance: n = 100<a id="performance"></a>
 
@@ -62,6 +65,9 @@ The balance matrix multiplication (GEMM) sustains 18.6 TFLOP/s on an NVIDIA RTX 
 [Read the full analysis](benchmarks/speed_of_light/REPORT.md).
 
 # Package Installation and Loading <a id="installation"></a>
+
+Version 0.5.0 requires the R package `gmp`, installed with the other imports. If you compile `gmp` from source, install the system GMP library and development headers first (Homebrew `gmp` or Debian/Ubuntu `libgmp-dev`).
+
 ```
 # Install fastrerandomize stable version from CRAN
 # install.packages("fastrerandomize")
@@ -89,7 +95,7 @@ X <- matrix(rnorm(n_units*5),nrow = n_units)
 # Generate a set of acceptable randomizations based on randomization_accept_prob.
 # When randomization_accept_prob = 1, all randomizations are accepted. 
 # When randomization_accept_prob < 1, only well-balanced randomizations are accepted. 
-# When randomization_accept_prob = 1/|Size of cand. randomization set|, 1 randomization is accepted.
+# Exact enumeration includes all cutoff ties, even at the minimum.
 candidate_randomizations <- fastrerandomize::generate_randomizations(
                                             n_units = n_units,
                                             n_treated = n_treated,
@@ -116,7 +122,7 @@ ExactRandomizationTestResults <- fastrerandomize::randomization_test(
   obsW = Wobs,
   obsY = Yobs,
   candidate_randomizations = candidate_randomizations$randomizations,
-  findFI = F # set to T if an exact fiducial interval needed
+  findFI = FALSE # use TRUE for deterministic fiducial inversion
 )
 ExactRandomizationTestResults$p_value # p-value
 ExactRandomizationTestResults$tau_obs # difference-in-means ATE estimate
@@ -128,6 +134,10 @@ Replication data for the package is available using the `data` command.
 data( QJEData )
 data( YOPData )
 ```
+
+# Lean verification
+
+The [verification guide](verification/README.md) explains how to trace the R-defined JAX kernels and replay the Lean proofs. The [results and assumptions](verification/RESULTS.md) cover assignment validity, balance scores, Monte Carlo selection, randomization inference and distances. The proofs use real arithmetic, with separate checks for selected CPU floating-point outputs.
 
 # Development 
 We welcome new features or bug fixes (you can raise an issue or submit a pull request in the repository). We will keep the package up-to-date with the latest version of the [JAX backend](https://en.wikipedia.org/wiki/Google_JAX). 

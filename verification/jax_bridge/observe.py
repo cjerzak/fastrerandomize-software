@@ -1,0 +1,167 @@
+"""Emit real-valued Lean obligations for raw IEEE binary32 words from CPU JAX."""
+
+import re
+from collections import defaultdict
+from pathlib import Path
+
+import jax
+import numpy as np
+from trace_ir import require
+from translate import numeral
+
+
+def vector(v):
+    result = "Fin.elim0"
+    for x in reversed(v):
+        val = vector(x) if np.ndim(x) else numeral(x.item())
+        result = f"(Fin.cons {val} {result})"
+    return result
+
+
+# Independent contract for the six certificate-producing fixtures. A mode
+# is part of the identity of an observation, even if both words agree.
+CASES = {
+    **{(name, t): shape
+       for t in (1, 2, 3)
+       for name, shape in (("WhitenedT2Jit", (2,)), ("W_VectorizedFastDiffInMeans", (2,)),
+                           ("CandidateMoments", (2, 3)))},
+    **{(name, 0): (2, 4) for name in
+       ("PairwiseSqEuclidGemm", "PairwiseManhattan", "PairwiseMahalanobisFull")},
+}
+EXPECTED = {(eager, name, case, idx) for eager in (False, True)
+            for (name, case), shape in CASES.items() for idx in np.ndindex(shape)}
+
+
+def validate(entries):
+    observed = set()
+    grouped = defaultdict(set)
+    targets = {}
+    for key, target, word in entries:
+        require(key not in observed, f"duplicate CPU coordinate {key}")
+        observed.add(key)
+        require(targets.setdefault(key[1:], target) == target, f"mode mismatch {key}")
+        grouped[(key[1], target)].add(word)
+    require(observed == EXPECTED and len(observed) == 108, "incomplete CPU observations")
+    require(len(grouped) == 54, "missing or repeated CPU expression")
+    return grouped
+
+
+def obligations(kernels):
+    # Dyadic input entries have exact binary32 representations. Both the
+    # concrete inputs and the Lean arguments are read from the same arrays.
+    x = np.array([[1, -2], [0, 1.5], [-3, 0], [2, 0.5]], np.float32)
+    y = np.array([1.5, -2, 0.5, 0], np.float32)
+    obs = np.array([1, 0, 0, 0], np.float32)
+    a = x[[0, 2]]
+    c = np.array([[2, 1], [1, 3]], np.float32)
+    definitions = {"x": x, "y": y, "obs": obs, "c": c}
+    definitions.update({f"x{i}": row for i, row in enumerate(x)})
+    entries = []
+
+    def capture(kernel, args, target, case=0):
+        value = np.asarray(kernels[kernel](*map(jax.device_put, args)))
+        shape = CASES[kernel, case]
+        require(value.dtype == np.float32, f"{kernel}: dtype {value.dtype}")
+        require(value.shape == shape, f"{kernel}: shape {value.shape} expected {shape}")
+        for idx in np.ndindex(shape):
+            key = (jax.config.jax_disable_jit, kernel, case, idx)
+            entries.append((key, target(*idx), int(value.view(np.uint32)[idx])))
+
+    for disable in (False, True):
+        with jax.disable_jit(disable):
+            for t, dtype, rows in [
+                (1, np.int8, [[1, 0, 0, 0], [0, 0, 1, 0]]),
+                (2, np.uint16, [[1, 1, 0, 0], [0, 0, 1, 1]]),
+                (3, np.int32, [[0, 1, 1, 1], [1, 0, 1, 1]]),
+            ]:
+                w = np.array(rows, dtype=dtype)
+                for i, row in enumerate(w):
+                    definitions[f"w{t}{i}"] = row
+                ns = (np.float32(4 - t), np.float32(t))
+                capture("WhitenedT2Jit", (x, w, *ns), lambda i: f"Jax.balance x w{t}{i} {4 - t} {t}", t)
+                capture(
+                    "W_VectorizedFastDiffInMeans",
+                    (y, w.astype(np.float32), *ns),
+                    lambda i: f"Jax.difference y w{t}{i} {4 - t} {t}", t,
+                )
+                capture(
+                    "CandidateMoments",
+                    (w, y, obs),
+                    lambda i, j: f"(Jax.moments w{t}{i} y obs)" + (".1", ".2.1", ".2.2")[j], t,
+                )
+            ids = np.array([0, 2], np.int32)
+            capture(
+                "PairwiseSqEuclidGemm",
+                (a, x, ids, True),
+                lambda i, j: f"Jax.sqEuclidGemm x{ids[i]} x{j} {ids[i]} {j} True",
+            )
+            capture("PairwiseManhattan", (a, x), lambda i, j: f"Jax.manhattan x{ids[i]} x{j}")
+            capture(
+                "PairwiseMahalanobisFull",
+                (a, x, c),
+                lambda i, j: f"Jax.mahalanobisFull x{ids[i]} x{j} c",
+            )
+            # Exercise the wide-product branch without making the proof
+            # depend on a 65-term numerical reduction.
+            wide = np.pad(x, ((0, 0), (0, 63)))
+            for row in (np.array([[1, 0, 0, 0]], np.int32), np.array([[0, 1, 1, 1]], np.int32)):
+                t = int(row.sum())
+                narrow_score = kernels["WhitenedT2Jit"](
+                    jax.device_put(x), jax.device_put(row), np.float32(4 - t), np.float32(t)
+                )
+                wide_score = kernels["WhitenedT2Jit"](
+                    jax.device_put(wide), jax.device_put(row), np.float32(4 - t), np.float32(t)
+                )
+                np.testing.assert_allclose(wide_score, narrow_score, rtol=1e-6)
+
+    grouped = validate(entries)
+    lines = [
+        """-- Generated by jax_bridge/observe.py. Each word is a raw binary32 CPU output.
+module
+
+public import FastRR.Float32
+
+@[expose] public section
+noncomputable section
+namespace FastRR.CPU.Samples
+"""
+    ]
+    for name, data in definitions.items():
+        signature = " → ".join([*(f"Fin {d}" for d in data.shape), "ℝ"])
+        lines.append(f"def {name} : {signature} :=\n  {vector(data)}\n")
+    for i, ((kernel, target), words) in enumerate(grouped.items()):
+        kernel_def = target.lstrip("(").split()[0]
+        expr = " ∧\n    ".join(f"within {word} ({target})" for word in sorted(words))
+        names = [
+            key for key in definitions if key in target.replace("(", " ").replace(")", " ").split()
+        ]
+        simp = ", ".join([kernel_def, *names])
+        lines.append(f"""theorem observed_{i:02d} :
+    {expr} := by
+  norm_num [within, finite, decode, exponent, {simp}, Fin.sum_univ_succ]
+""")
+    lines.append("end FastRR.CPU.Samples\n")
+    print(
+        f"Observed {len(entries)} CPU entries from {len({k[0] for k in CASES})} kernels, "
+        f"{len(grouped)} distinct reference expressions."
+    )
+    return "\n".join(lines)
+
+
+def observe(kernels, write):
+    content = obligations(kernels)
+    committed = Path("FastRR/Observations.lean")
+    if write:
+        committed.write_text(content)
+    else:
+        original = committed.read_text()
+        if content != original:
+            # Permit changes to live CPU words only. Other differences in
+            # the statements (including sample inputs) must be reviewed.
+            def normalized(text):
+                text = re.sub(r"within [0-9]+ ", "within _ ", text)
+                # Two different eager and JIT words may share a reference.
+                return re.sub(r"(within _ [^\n]+) ∧\n    \1(?= := by)", r"\1", text)
+
+            require(normalized(content) == normalized(original), "CPU reference obligations changed")
+    Path(".lake/build/Live.lean").write_text(content)

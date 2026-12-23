@@ -72,7 +72,13 @@ warns rather than failing.
 
 The balance filtering process uses Hotelling's T-squared statistic by default to measure
 multivariate balance between treatment and control groups. Randomizations are
-accepted if their balance measure is below the specified quantile threshold.
+accepted at or below the type-7 quantile, including all cutoff ties.
+The rank uses the exact binary value of the supplied probability. Default
+scores near the cutoff are compared using exact rational arithmetic.
+Returned balance scores are approximate float32 values.
+For a full inverse the computed whitening factor is treated as fixed.
+Complementary balanced allocations share a score. A user-supplied threshold
+retains its own score semantics and the JAX quantile filter.
 }
 \note{
 This function requires 'JAX' and 'NumPy' to be installed and accessible through

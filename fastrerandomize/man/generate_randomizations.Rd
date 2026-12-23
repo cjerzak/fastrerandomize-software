@@ -83,8 +83,10 @@ handling memory and computational constraints appropriately.
 \details{
 The function supports two methods of generating randomizations:
 \enumerate{
-\item Exact enumeration: Generates all possible randomizations (memory intensive but exact).
-\item Monte Carlo sampling: Generates randomizations through sampling (more memory efficient).
+\item Exact enumeration generates the entire pool. The default score filter
+includes all ties at the type-7 quantile, so its size can exceed the
+nominal acceptance fraction.
+\item Monte Carlo sampling retains a fixed number of draws in stable score order.
 }
 
 For large problems (e.g., X with >20 rows), Monte Carlo sampling is recommended.
