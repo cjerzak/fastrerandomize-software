@@ -18,8 +18,14 @@ randomization_test_R(obsW, obsY, allW, findFI = FALSE, alpha = 0.05)
 \item{alpha}{Significance level (default 0.05).}
 }
 \value{
-A list with p_value, tau_obs, and (optionally) FI if `findFI=TRUE`.
+A list with p_value, tau_obs, and FI, which is \code{NULL} unless
+  \code{findFI=TRUE}.
 }
 \description{
 Base R randomization test: difference in means + optional fiducial interval
+}
+\details{
+Each candidate must contain treatment and control units.
+  Contrasts use each row's group sizes. Ambiguous comparisons use
+  rational arithmetic. The interval is deterministic for a fixed pool.
 }

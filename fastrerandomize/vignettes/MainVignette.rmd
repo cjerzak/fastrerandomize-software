@@ -21,7 +21,7 @@ We will walk through:
 * Exploring the S3 methods for printing, summarizing, and plotting randomization objects
 * Conducting a randomization-based inference test
 
-Note: This tutorial assumes you have installed the fastrerandomize package, either from source or via GitHub:
+Install fastrerandomize and its R dependencies, including `gmp`. Compiling `gmp` from source requires GMP development headers.
 
 ```{r setup, eval=FALSE}
 # If you haven't installed or set up the package:
@@ -56,7 +56,7 @@ n_treated <- round(nrow(X)/2)
 
 We now create our candidate randomizations using the function `generate_randomizations()` from fastrerandomize. Depending on the scale and complexity of your experiment, you may choose either exact enumeration ("exact") or Monte Carlo ("monte_carlo") randomization.
 
-In this example, we'll use the exact approach, but note that `randomization_accept_prob` is set very low (0.0001) for demonstration, so that we can see some filtering in action.
+This example uses Monte Carlo sampling. The acceptance probability of 0.0001 retains ten of the 100,000 draws. Exact enumeration with the default balance score includes all ties at its cutoff and can retain more rows than the nominal fraction.
 
 ```{r generate_randomizations}
 RunMainAnalysis <- (!is.null(check_jax_availability()) )
@@ -134,7 +134,9 @@ plot(randomization_test_results)
 }
 ```
 
-The `findFI = TRUE` flag further attempts to locate a fiducial interval (FI) for the treatment effect.
+With `findFI = TRUE`, the test inverts the two tails of the candidate distribution. Each tail includes ties and must have probability strictly greater than `alpha / 2`. Repeated assignments each count once. For this pool of ten rows, the observed row alone contributes at least 0.1 to each tail for every effect. At the default `alpha = 0.05` the interval is therefore unbounded.
+
+Starting in 0.5.0, remove `c_initial` from `randomization_test()` and remove both `c_initial` and `n_search_attempts` from `find_fiducial_interval_R()`. The interval is deterministic given the pool. Monte Carlo generation still uses randomness.
 
 ## Conclusion
 

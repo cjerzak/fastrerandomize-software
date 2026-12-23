@@ -13,7 +13,6 @@ randomization_test(
   n0_array = NULL,
   n1_array = NULL,
   findFI = FALSE,
-  c_initial = 2,
   conda_env = "fastrerandomize_env",
   conda_env_required = TRUE
 )
@@ -36,10 +35,6 @@ randomization_test(
 
 \item{findFI}{A logical value indicating whether to find the fiducial interval. Default is FALSE.}
 
-\item{c_initial}{A finite positive step-size scale for the fiducial interval
-search. The default of \code{2} preserves the standard update scale; smaller
-or larger values decrease or increase the stochastic update size.}
-
 \item{conda_env}{A character string specifying the name of the conda environment to use
 via \code{reticulate}. Default is \code{"fastrerandomize_env"}.}
 
@@ -56,21 +51,21 @@ Returns \code{c(-Inf, Inf)} if fixed ties alone exceed both tail thresholds.
 \item \code{fastrr_env} The fastrerandomize environment.
 \item \code{candidate_randomizations} The candidate matrix, when supplied as an R matrix;
 otherwise \code{NULL}, and the 'JAX' array is kept in \code{candidate_randomizations_array}
-(it is not copied back to R).
+(only ambiguous rows are fetched for numerical refinement).
 }
 }
 \description{
 Fast randomization test
 }
 \details{
-All statistics are computed from one pass over the candidates: for a binary
-candidate \code{w}, the difference in means under the sharp null of effect
-\code{tau} equals \code{a_w + tau * (c_w - b_w)}, where \code{a_w} is the
-difference in means of \code{obsY} under \code{w}, \code{b_w} that of
-\code{obsW}, and \code{c_w = sum(w) / n1}. The fiducial search then runs on
-these per-candidate values. \code{tau_obs} is computed in double precision,
-and candidates whose statistic ties \code{tau_obs} up to float32 error are
-re-evaluated in double precision, so exact ties are counted consistently.
+One pass computes the candidate moments. Under a hypothesized effect
+\code{tau}, each statistic is affine with nonnegative slope. The interval
+inverts both inclusive tails at the strict probability cutoff
+\code{alpha / 2} by selecting crossing ranks, without consuming randomness.
+Repeated candidates count separately. Candidate contrasts use the observed
+group sizes even when a candidate has a different number treated.
+Ambiguous comparisons are recomputed as exact rational numbers from the
+supplied outcomes. Reported effects and finite endpoints are numeric.
 }
 \section{References}{
 

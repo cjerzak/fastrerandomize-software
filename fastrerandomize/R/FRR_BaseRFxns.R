@@ -163,7 +163,7 @@ compute_diff_at_tau_for_oneW_R <- function(Wprime, obsY, obsW, tau) {
 }
 
 
-#' Fiducial interval logic in base R, for randomization test
+#' Deterministic fiducial interval in R
 #'
 #' @param obsW Observed assignment (0/1).
 #' @param obsY Observed outcome.
@@ -189,7 +189,11 @@ find_fiducial_interval_R <- function(obsW, obsY, allW, tau_obs, alpha = 0.05) {
 #' @param findFI Logical, whether to compute fiducial interval as well.
 #' @param alpha Significance level (default 0.05).
 #'
-#' @return A list with p_value, tau_obs, and (optionally) FI if `findFI=TRUE`.
+#' @details Each candidate must contain treatment and control units.
+#'   Contrasts use each row's group sizes. Ambiguous comparisons use
+#'   rational arithmetic. The interval is deterministic for a fixed pool.
+#' @return A list with p_value, tau_obs, and FI, which is \code{NULL} unless
+#'   \code{findFI=TRUE}.
 #'
 #' @export
 randomization_test_R <- function(obsW, obsY, allW, findFI = FALSE, alpha = 0.05) {

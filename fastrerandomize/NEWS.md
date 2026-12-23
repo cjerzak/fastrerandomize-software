@@ -1,4 +1,13 @@
-# fastrerandomize (development version)
+# fastrerandomize 0.5.0
+
+## Breaking changes
+
+* Remove `c_initial` from `randomization_test()`. Remove both `c_initial` and
+  `n_search_attempts` from `find_fiducial_interval_R()`. Delete those arguments
+  from existing calls and use names for `conda_env` and `conda_env_required`.
+  The interval is deterministic for a fixed pool and consumes no random draws.
+* The R package `gmp` is required. Compiling that dependency from source
+  requires the GMP library and development headers.
 
 ## Installation
 
@@ -18,14 +27,18 @@
 
 ## Correctness and Reliability
 
-* The randomization test keeps centered sums through the final contrast and
-  rechecks ties when float32 underflows or the original means lose precision.
-  It rejects nonbinary R inputs before rounding, inconsistent candidate
-  copies and incorrect group counts.
-* Both fiducial searches now return unbounded limits when fixed ties alone
-  exceed both tail thresholds. They use the minimum normal search gain when
-  the normal quantile falls below one, avoiding a division by zero at
-  `alpha = 0.5`. The gain at the default significance level is unchanged.
+* Both inference paths screen candidate contrasts and use rational arithmetic
+  for ambiguous comparisons. True ties count in the two-sided p-value. The
+  accelerated path checks binary entries, candidate copies and group counts.
+  Base R rejects candidate rows with empty treatment or control groups.
+* Fiducial intervals come from the ordered crossings of the two inclusive
+  tails. Fixed ties can make both endpoints infinite. Repeated rows count
+  separately. The interval includes effects that pass both strict tail cuts.
+* Exact enumeration with the default score retains every type-7 cutoff tie.
+  With equal group sizes, complementary assignments share a score. Monte Carlo
+  selection and user-defined thresholds keep their existing semantics.
+* Probability ranks use the exact binary value supplied by R. Very close to an
+  integer rank this can give a different boundary from a rounded product.
 * Assignment validation checks binary entries as well as row sums. Unsquared
   Euclidean and Mahalanobis distances preserve zeros, and negative or
   nonfinite feature weights are rejected.
@@ -44,10 +57,6 @@
   acceptance cutoff may change.
 * Constant covariates are dropped with a warning (they previously produced
   `NaN` balance), and non-finite covariates are rejected.
-* `randomization_test()` computes `tau_obs` in double precision and
-  re-evaluates candidates that tie it up to float32 error, so exact ties (such
-  as the observed assignment and, with equal group sizes, its complement) are
-  counted consistently. Candidates must be 0/1.
 * Matrix products in the new kernels use full float32 precision, so TF32 on
   NVIDIA GPUs does not reduce accuracy.
 * Fixed the cosine distance kernel for JAX versions without the `a_min`/`a_max`
@@ -65,9 +74,9 @@
   a given seed and do not depend on `batch_size`, which now defaults to `NULL`
   (sized automatically). Set `options(fastrerandomize.mc_fused = FALSE)` to
   dispatch batches from R (the default on Metal).
-* The fiducial-interval search in `randomization_test()` uses the closed form
-  `a_w + tau * (c_w - b_w)` of each candidate's statistic, computed in one pass
-  over the candidates. It runs the same stochastic search and grid as before.
+* One JAX pass computes candidate moments for inference. Only ambiguous
+  rows are fetched in batches for rational refinement. Pools with many
+  tied scores can take longer. The verification report includes CPU timings.
 * Euclidean, squared Euclidean and Mahalanobis `fast_distance()` metrics use a
   matrix-product formulation on centered (and scaled or whitened) inputs.
 * `check_jax_availability()` caches a successful check for the session, removing
@@ -75,7 +84,7 @@
 * Narrow matrix products (the fiducial-search sums, and balance with up to 64
   covariates) are computed as per-column reductions, which avoids multi-second
   GEMM compilation for each new shape on some GPU backends.
-* In benchmarks on an AMD Radeon RX 7600M XT (ROCm), repeated calls were 10-110x
+* In benchmarks before the 0.5.0 inference changes on an AMD Radeon RX 7600M XT (ROCm), repeated calls were 10-110x
   faster for Monte Carlo generation, 6-180x for `randomization_test()`, 14x for
   exact enumeration, and 8-80x for `fast_distance()`; first calls were also
   faster. On CPU, `randomization_test()` with fiducial intervals was up to
@@ -84,7 +93,7 @@
 ## Interface
 
 * When `randomization_test()` receives only `candidate_randomizations_array`,
-  the array is no longer copied back to R; the result stores it in
+  the result stores the device array in
   `candidate_randomizations_array` and sets `candidate_randomizations` to `NULL`.
 * Documented the `threshold_func` call signature.
 
