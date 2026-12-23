@@ -135,7 +135,10 @@ generate_randomizations_R <- function(n_units, n_treated, X, accept_prob, random
 #'
 #' @export
 diff_in_means_R <- function(Y, W) {
-  mean(Y[W == 1]) - mean(Y[W == 0])
+  n1 <- sum(W == 1)
+  if (!n1 || n1 == length(W)) return(NaN)
+  y <- gmp::as.bigq(as.numeric(Y))
+  .as_double(.contrast_q(sum(y[W == 1]), sum(y), length(y), n1))
 }
 
 
@@ -167,87 +170,16 @@ compute_diff_at_tau_for_oneW_R <- function(Wprime, obsY, obsW, tau) {
 #' @param allW Matrix of candidate random assignments (rows = assignments).
 #' @param tau_obs Observed difference in means with obsW, obsY.
 #' @param alpha Significance level (default 0.05).
-#' @param c_initial A finite positive step-size scale (default 2). The default
-#'   preserves the standard update scale.
-#' @param n_search_attempts Number of bracket search attempts (default 500).
 #'
-#' @return 2-element numeric vector [lower, upper], unbounded when fixed ties
-#'   exceed both tail thresholds, or [NA, NA] if none accepted.
-#'
+#' @return A numeric pair of inclusive endpoints, possibly infinite.
+#'   Returns two missing values for an empty acceptance set.
+#' @details Inverts the two inclusive tails by exact crossing ranks. Supply
+#'   the value from \code{diff_in_means_R} to use the exact observed contrast.
+#'   A different reference value is used as supplied.
 #' @export
-find_fiducial_interval_R <- function(obsW, obsY, allW, tau_obs, alpha = 0.05, 
-                                           c_initial = 2, n_search_attempts = 500) {
-  if (length(alpha) != 1L || !is.numeric(alpha) || !is.finite(alpha) ||
-      alpha <= 0 || alpha >= 1) {
-    stop("'alpha' must be a finite number strictly between 0 and 1.", call. = FALSE)
-  }
-  step_multiplier <- .fi_step_multiplier(c_initial)
-  if (mean(apply(allW, 1L, function(w) all(w == obsW))) > alpha / 2 &&
-      tau_obs == diff_in_means_R(obsY, obsW)) {
-    return(c(-Inf, Inf))
-  }
-  
-  # Attempt random bracket approach
-  initial_bounds <- .fi_initial_bounds(tau_obs)
-  lowerBound_est <- initial_bounds[1]
-  upperBound_est <- initial_bounds[2]
-  
-  k <- .fi_search_gain(alpha)
-  
-  n_allW <- nrow(allW)
-  
-  for (step_t in seq_len(n_search_attempts)) {
-    idx <- sample.int(n_allW, 1)
-    Wprime <- allW[idx, ]
-    
-    # ~~~~~ update lowerBound ~~~~~
-    Y0_lower <- obsY - obsW * lowerBound_est
-    Yprime_lower <- Y0_lower
-    Yprime_lower[Wprime == 1] <- Y0_lower[Wprime == 1] + lowerBound_est
-    
-    tau_at_step_lower <- diff_in_means_R(Yprime_lower, Wprime)
-    delta <- tau_obs - tau_at_step_lower
-    
-    if (tau_at_step_lower < tau_obs) {
-      lowerBound_est <- lowerBound_est + step_multiplier * k * delta * (alpha / 2) / step_t
-    } else {
-      lowerBound_est <- lowerBound_est - step_multiplier * k * (-delta) * (1 - alpha / 2) / step_t
-    }
-    
-    # ~~~~~ update upperBound ~~~~~
-    Y0_upper <- obsY - obsW * upperBound_est
-    Yprime_upper <- Y0_upper
-    Yprime_upper[Wprime == 1] <- Y0_upper[Wprime == 1] + upperBound_est
-    
-    tau_at_step_upper <- diff_in_means_R(Yprime_upper, Wprime)
-    delta2 <- tau_at_step_upper - tau_obs
-    
-    if (tau_at_step_upper > tau_obs) {
-      upperBound_est <- upperBound_est - step_multiplier * k * delta2 * (alpha / 2) / step_t
-    } else {
-      upperBound_est <- upperBound_est + step_multiplier * k * (-delta2) * (1 - alpha / 2) / step_t
-    }
-  }
-  
-  # Use the same symmetric grid construction as the JAX implementation.
-  tau_seq <- .fi_search_grid(c(lowerBound_est, upperBound_est), tau_obs,
-                             length.out = 100L)
-  
-  tail_probabilities <- numeric(length(tau_seq))
-  for (i in seq_along(tau_seq)) {
-    tau_pseudo <- tau_seq[i]
-    diffs_pseudo <- apply(allW, 1, function(wp) {
-      compute_diff_at_tau_for_oneW_R(wp, obsY, obsW, tau_pseudo)
-    })
-    frac_ge <- mean(diffs_pseudo >= tau_obs)
-    frac_le <- mean(diffs_pseudo <= tau_obs)
-    
-    tail_probabilities[i] <- min(frac_ge, frac_le)
-  }
-  
-  .fi_accepted_range(tau_seq, tail_probabilities, alpha)
+find_fiducial_interval_R <- function(obsW, obsY, allW, tau_obs, alpha = 0.05) {
+  .fiducial(.base_inference(obsW, obsY, allW), alpha, tau_obs)
 }
-
 
 #' Base R randomization test: difference in means + optional fiducial interval
 #'
@@ -266,7 +198,7 @@ randomization_test_R <- function(obsW, obsY, allW, findFI = FALSE, alpha = 0.05)
   pval <- .inference_p(data)
   FI <- NULL
   if (findFI) {
-    FI <- find_fiducial_interval_R(obsW, obsY, allW, tau_obs, alpha = alpha)
+    FI <- .fiducial(data, alpha)
   }
   
   list(p_value = pval, tau_obs = tau_obs, FI = FI)

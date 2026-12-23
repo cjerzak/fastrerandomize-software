@@ -107,7 +107,7 @@
     a <- .contrast_q(treated, data$total, data$n, n1)
     if (!crossings) return(a)
     m <- data$overlap[ids]
-    slope <- .fi_slope(data$fi$r[ids], m, data$t, data$n - n1, gmp::as.bigq(n1))
+    slope <- .fi_slope(data$fi$r[ids], m, data$t, gmp::as.bigq(data$n - n1), gmp::as.bigq(n1))
     .crossing(a, slope, data$theta)
   })
 }
@@ -140,4 +140,55 @@
   }
   G <- cbind(allW %*% (obsY - mean(obsY)), allW %*% obsW, counts)
   .inference_data(G, allW, obsW, obsY, counts)
+}
+
+# Both terms count switches and are nonnegative. No cancellation near zero.
+.fi_slope <- function(r, m, treated, n0, n1) (r - m) / n1 + (treated - m) / n0
+
+.crossing <- function(a, slope, tau_obs) (tau_obs - a) / slope
+
+.fiducial <- function(data, alpha, tau_obs = NULL) {
+  if (!is.numeric(alpha) || length(alpha) != 1L || !is.finite(alpha) ||
+      alpha <= 0 || alpha >= 1) {
+    stop("'alpha' must be a finite number strictly between 0 and 1.", call. = FALSE)
+  }
+  observed <- data$theta
+  if (!is.null(tau_obs)) {
+    if (length(tau_obs) != 1L || !is.numeric(tau_obs) || !is.finite(tau_obs))
+      stop("'tau_obs' must be a finite number.", call. = FALSE)
+    if (tau_obs != .as_double(observed)) data$theta <- gmp::as.bigq(tau_obs)
+  }
+
+  # Acceptance requires both inclusive counts / M > alpha / 2. Compare
+  # the fraction itself at the fencepost, just as in the direct test.
+  slope <- data$fi$slope
+  M <- length(slope)
+  k <- floor(M * (alpha / 2))
+  if (k / M <= alpha / 2) k <- k + 1
+  moving <- which(slope > 0)
+  fixed <- M - length(moving)
+  # For binary rows slope = 0 iff w equals obsW. A caller-supplied
+  # reference can make these constant rows count in only one tail.
+  low <- k - fixed * (observed >= data$theta)
+  high <- k - fixed * (observed <= data$theta)
+  if (max(low, high) > length(moving)) return(c(NA_real_, NA_real_))
+  if (max(low, high) <= 0) return(c(-Inf, Inf))
+
+  theta <- .as_double(data$theta)
+  a <- data$fi$a[moving]
+  s <- slope[moving]
+  x <- .crossing(a, s, theta)
+  err <- if (length(data$error) == 1L) data$error else data$error[moving]
+  radius <- (err + 16 * .Machine$double.eps * (abs(theta) + abs(a)) +
+             4 * .Machine$double.xmin) / s
+  endpoint <- function(rank) {
+    window <- .rank_window(x, radius, rank)
+    fractions <- .exact_rows(data, moving[window$index], crossings = TRUE)
+    .rational_kth(fractions, window$k)
+  }
+  lower <- if (low > 0) endpoint(low)
+  upper <- if (high > 0) endpoint(length(moving) - high + 1)
+  if (low > 0 && high > 0 && lower > upper) return(c(NA_real_, NA_real_))
+  c(if (low > 0) .as_double(lower) else -Inf,
+    if (high > 0) .as_double(upper) else Inf)
 }

@@ -237,47 +237,6 @@ test_that("exact enumeration matches double-precision Hotelling T^2", {
   }
 })
 
-# Translation of the pre-closed-form fiducial search (500 stochastic steps,
-# then a 100-point grid), evaluated directly in double precision
-legacy_fi <- function(obsW, obsY, cand, alpha = 0.05) {
-  n0 <- sum(obsW == 0); n1 <- sum(obsW == 1)
-  dim_ <- function(y, w) sum(y * w) / n1 - sum(y * (1 - w)) / n0
-  stat <- function(w, tau) dim_(obsY - obsW * tau + w * tau, w)
-  tau_obs <- dim_(obsY, obsW)
-  bounds <- fastrerandomize:::.fi_initial_bounds(tau_obs)
-  lo <- bounds[1]; hi <- bounds[2]
-  z <- stats::qnorm(1 - alpha)
-  k <- 2 / (z * (2 * pi)^(-1/2) * exp(-z^2 / 2))
-  for (t in 1:500) {
-    w <- cand[sample(1:nrow(cand), size = 1), ]
-    s_lo <- stat(w, lo); c_lo <- k * (tau_obs - lo)
-    lo <- if (s_lo < tau_obs) lo + c_lo * (alpha / 2) / t else lo - c_lo * (1 - alpha / 2) / t
-    s_hi <- stat(w, hi); c_hi <- k * (hi - tau_obs)
-    hi <- if (s_hi > tau_obs) hi - c_hi * (alpha / 2) / t else hi + c_hi * (1 - alpha / 2) / t
-  }
-  grid <- fastrerandomize:::.fi_search_grid(c(lo, hi), tau_obs, length.out = 100L)
-  pv <- sapply(grid, function(tp) {
-    s <- apply(cand, 1, stat, tau = tp)
-    min(mean(tau_obs >= s), mean(tau_obs <= s))
-  })
-  list(FI = fastrerandomize:::.fi_accepted_range(grid, pv, alpha), step = diff(grid)[1])
-}
-
-test_that("closed-form fiducial interval matches the legacy search", {
-  set.seed(306)
-  n <- 40
-  cand <- t(replicate(400, sample(rep(c(1, 0), each = n / 2))))
-  obsW <- sample(rep(c(1, 0), each = n / 2))
-  obsY <- rnorm(n) + 1.5 * obsW
-
-  set.seed(99)
-  res <- fastrerandomize::randomization_test(obsW = obsW, obsY = obsY,
-                                             candidate_randomizations = cand, findFI = TRUE)
-  set.seed(99)
-  ref <- legacy_fi(obsW, obsY, cand)
-  expect_true(all(abs(res$FI - ref$FI) <= 2 * ref$step))
-})
-
 test_that("p-values count exact ties like the double-precision implementation", {
   set.seed(307)
   n <- 30
@@ -381,14 +340,13 @@ test_that("row validation rejects non-binary assignments with the right sum", {
   expect_identical(as.logical(to_r(bad)), c(TRUE, FALSE, TRUE))
 })
 
-test_that("two-sided fiducial gain stays positive at and above alpha = 0.5", {
+test_that("two-sided fiducial bounds at and above alpha = 0.5", {
   w <- c(1, 1, 0, 0)
   for (alpha in c(0.5, 0.6, 0.999)) {
-    expect_gt(fastrerandomize:::.fi_search_gain(alpha), 0)
     result <- randomization_test(w, 1:4, alpha, rbind(w, 1 - w), findFI = TRUE)
     expect_equal(result$FI, c(-Inf, Inf))
     expect_equal(randomization_test_R(w, 1:4, rbind(w, 1 - w), TRUE, alpha)$FI, result$FI)
     bounded <- randomization_test(w, 1:4, alpha, rbind(1 - w, c(0, 1, 0, 1)), findFI = TRUE)
-    expect_length(bounded$FI, 2L)
+    expect_equal(bounded$FI, c(-3, -2))
   }
 })

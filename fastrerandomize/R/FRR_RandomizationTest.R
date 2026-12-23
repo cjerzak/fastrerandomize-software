@@ -12,9 +12,6 @@
 #' @param n0_array An optional array specifying the number of control units.
 #' @param n1_array An optional array specifying the number of treated units.
 #' @param findFI A logical value indicating whether to find the fiducial interval. Default is FALSE.
-#' @param c_initial A finite positive step-size scale for the fiducial interval
-#'   search. The default of \code{2} preserves the standard update scale; smaller
-#'   or larger values decrease or increase the stochastic update size.
 #' @param conda_env A character string specifying the name of the conda environment to use 
 #'   via \code{reticulate}. Default is \code{"fastrerandomize_env"}.
 #' @param conda_env_required A logical indicating whether the specified conda environment 
@@ -29,18 +26,18 @@
 #'   \item `fastrr_env` The fastrerandomize environment. 
 #'   \item `candidate_randomizations` The candidate matrix, when supplied as an R matrix;
 #'     otherwise \code{NULL}, and the 'JAX' array is kept in `candidate_randomizations_array`
-#'     (it is not copied back to R).
+#'     (only ambiguous rows are fetched for numerical refinement).
 #' }
 #'
 #' @details
-#' All statistics are computed from one pass over the candidates: for a binary
-#' candidate \code{w}, the difference in means under the sharp null of effect
-#' \code{tau} equals \code{a_w + tau * (c_w - b_w)}, where \code{a_w} is the
-#' difference in means of \code{obsY} under \code{w}, \code{b_w} that of
-#' \code{obsW}, and \code{c_w = sum(w) / n1}. The fiducial search then runs on
-#' these per-candidate values. \code{tau_obs} is computed in double precision,
-#' and candidates whose statistic ties \code{tau_obs} up to float32 error are
-#' re-evaluated in double precision, so exact ties are counted consistently.
+#' One pass computes the candidate moments. Under a hypothesized effect
+#' \code{tau}, each statistic is affine with nonnegative slope. The interval
+#' inverts both inclusive tails at the strict probability cutoff
+#' \code{alpha / 2} by selecting crossing ranks, without consuming randomness.
+#' Repeated candidates count separately. Candidate contrasts use the observed
+#' group sizes even when a candidate has a different number treated.
+#' Ambiguous comparisons are recomputed as exact rational numbers from the
+#' supplied outcomes. Reported effects and finite endpoints are numeric.
 #'
 #' @section References:
 #' \itemize{
@@ -101,7 +98,6 @@ randomization_test <- function(obsW = NULL,
                                n0_array = NULL,
                                n1_array = NULL,
                                findFI = FALSE,
-                               c_initial = 2,
                                conda_env = "fastrerandomize_env",
                                conda_env_required = TRUE
                                ){
@@ -158,7 +154,9 @@ randomization_test <- function(obsW = NULL,
            call. = FALSE)
     }
   }
-  step_multiplier <- if (findFI) .fi_step_multiplier(c_initial) else 1
+  if (!is.character(conda_env) || length(conda_env) != 1L || is.na(conda_env)) {
+    stop("'conda_env' must be a string. Remove the obsolete c_initial argument.", call. = FALSE)
+  }
 
   if( is.null(.ensure_backend(conda_env, conda_env_required)) ) { return(NULL) }
   jnp <- fastrr_env$jnp
@@ -222,67 +220,9 @@ randomization_test <- function(obsW = NULL,
     tau_obs <- .as_double(data$theta)
     p_value <- .inference_p(data)
 
-    # Fixed ties contribute to both inclusive tails for every effect.
-    if (findFI && mean(fi$slope == 0 & fi$a == tau_obs) > alpha / 2) {
-      FI <- c(-Inf, Inf)
-    } else if (findFI) {
-      # Statistic of candidate i at hypothesized effect tau: a[i] + tau * slope[i]
-      a <- fi$a
-      slope <- fi$slope
-
-      n_search_attempts <- 500
-      upperBound_storage_vec <- lowerBound_storage_vec <- rep(NA, n_search_attempts)
-      {
-        initial_bounds <- .fi_initial_bounds(tau_obs)
-        lowerBound_estimate_step_t <- initial_bounds[1]
-        upperBound_estimate_step_t <- initial_bounds[2]
-
-        #setting optimal c
-        k <- .fi_search_gain(alpha)
-        for(step_t in 1:n_search_attempts){
-          #initialize for next step
-          perm_index <- sample(1:nrow(G), size=1)
-
-          #update lower
-          {
-            lower_tau_at_step_t <- a[perm_index] + lowerBound_estimate_step_t * slope[perm_index]
-
-            c_step_t <- step_multiplier * k * (tau_obs - lowerBound_estimate_step_t)
-            if(lower_tau_at_step_t < tau_obs) {  lowerBound_estimate_step_t <- lowerBound_estimate_step_t + c_step_t * (alpha/2) / step_t  }
-            if(lower_tau_at_step_t >= tau_obs) { lowerBound_estimate_step_t <- lowerBound_estimate_step_t - c_step_t * (1-alpha/2) / step_t }
-          }
-
-          #update upper
-          {
-            upper_tau_at_step_t <- a[perm_index] + upperBound_estimate_step_t * slope[perm_index]
-
-            c_step_t <- step_multiplier * k * (upperBound_estimate_step_t - tau_obs)
-            if(upper_tau_at_step_t > tau_obs) {  upperBound_estimate_step_t <- upperBound_estimate_step_t - c_step_t * (alpha/2) / step_t  }
-            if(upper_tau_at_step_t <= tau_obs) { upperBound_estimate_step_t <- upperBound_estimate_step_t + c_step_t * (1-alpha/2) / step_t }
-          }
-          lowerBound_storage_vec[step_t] <- lowerBound_estimate_step_t
-          upperBound_storage_vec[step_t] <- upperBound_estimate_step_t
-        }
-      }
-
-      # save results
-      FI <- c(lowerBound_storage_vec[length(lowerBound_storage_vec)],
-              upperBound_storage_vec[length(upperBound_storage_vec)])
-
-      # stage 2
-      {
-        tau_pseudo_seq <- .fi_search_grid(FI, tau_obs, length.out = 100L)
-        pvals_vec <- vapply(tau_pseudo_seq, function(tau_pseudo){
-          stat_vec_at_tau_pseudo <- a + tau_pseudo * slope
-          min(mean( tau_obs >= stat_vec_at_tau_pseudo),
-              mean( tau_obs <= stat_vec_at_tau_pseudo))
-        }, numeric(1))
-        FI <- .fi_accepted_range(tau_pseudo_seq, pvals_vec, alpha)
-      }
-    }
+    if (findFI) FI <- .fiducial(data, alpha)
   }
-  
-  # -------------------------------------------------------------------
+
   # Wrap in an S3 constructor
   return(
     fastrerandomize_test(
