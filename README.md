@@ -1,7 +1,6 @@
 # `fastrerandomize`: An R Package for Ultra-Fast Rerandomization Using Accelerated Computing 
 
 [**What is `fastrerandomize`?**](#description)
-| [**News**](#news)
 | [**Performance**](#performance)
 | [**Speed of Light Analysis**](#speed-of-light-analysis)
 | [**Installation**](#installation)
@@ -24,17 +23,6 @@
 `fastrerandomize` contains functions such as `randomization_test`, which offers a streamlined approach for performing randomization tests after using rerandomization in the research design. 
 
 We employ a [JAX backend](https://en.wikipedia.org/wiki/Google_JAX) to make exact rerandomization inference possible even for larger experiments where the number of randomizations is in the hundreds of millions or where experimenters seek to maintain balanced randomizations across thousands of features.
-
-# News<a id="news"></a>
-**0.5.0 brings breaking changes.** For a fixed candidate pool, fiducial intervals now use deterministic crossing ranks. Remove `c_initial` from `randomization_test()` and remove both `c_initial` and `n_search_attempts` from `find_fiducial_interval_R()`. Name any subsequent backend arguments. Ambiguous p-value comparisons and default exact-design cutoffs use rational arithmetic. Read the [verification results and CPU timings](verification/RESULTS.md) for the assumptions and cost of refinement.
-
-**October 2026 performance history.** We profiled the package's accelerator kernels and found that most of each call's time went to overhead rather than computation. Every call ran a ~0.7 s conda check, Monte Carlo kernels were recompiled on every call, and the fiducial-interval search made about 1,000 small device round trips. We also found that int8 permutations could produce invalid treatment assignments on some GPU backends (observed on ROCm). The fixes:
-- Monte Carlo generation now runs in a single compiled program, with random keys derived per draw. It returns the same randomizations as before for a given seed.
-- A single device pass computes the moments used for fiducial inversion.
-- Balance statistics and distances use matrix-product formulations on covariates centered in double precision, which also improves float32 accuracy.
-- Every generated assignment is now checked for validity.
-
-Before the 0.5.0 inference changes, repeated calls on an AMD Radeon RX 7600M XT GPU became 10–110× faster for Monte Carlo generation, 6–180× for `randomization_test()`, 14× for exact enumeration, and 8–80× for `fast_distance()`. First calls also became faster. On CPU, `randomization_test()` with fiducial intervals went from 40 s to 0.35 s. See [NEWS.md](fastrerandomize/NEWS.md) for details.
 
 # Performance: n = 100<a id="performance"></a>
 
